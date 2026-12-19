@@ -1,6 +1,6 @@
 # Linux 小径 · Linux Trail Lab
 
-**[在线体验](https://kryiyi-lab.github.io/linux-trail-lab/)** · [从 Linux 基础开始](https://kryiyi-lab.github.io/linux-trail-lab/basic.html) · [直接挑战第 7 张工单](https://kryiyi-lab.github.io/linux-trail-lab/?case=7)
+> **🌐 在线体验**　[https://kryiyi-lab.github.io/linux-trail-lab/](https://kryiyi-lab.github.io/linux-trail-lab/)
 
 [![测试与部署](https://github.com/kryiyi-lab/linux-trail-lab/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/kryiyi-lab/linux-trail-lab/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
