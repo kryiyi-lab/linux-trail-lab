@@ -1,0 +1,71 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Linux 小径</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7f2;color:#282a28;font:15px/1.65 system-ui,sans-serif}button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;border-radius:9px;padding:9px 14px}button:hover{background:#f5eee4}header{background:#fffefa;border-bottom:1px solid #e6e3da}nav,main{width:min(1120px,93%);margin:auto}nav,.row,form{display:flex;align-items:center;gap:12px}nav{height:72px}b.logo{font-size:21px;letter-spacing:-.6px;margin-right:auto}i{display:inline-grid;place-items:center;background:#ff743d;color:#242527;border:2px solid;border-radius:9px;font:bold 19px monospace;width:36px;height:33px;margin-right:9px}nav button{font-weight:600;font-size:14px}#banner{position:relative;isolation:isolate;overflow:hidden;border-radius:19px;margin:26px 0 22px;background:#ffe7be;padding:30px 36px}canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-2}#banner:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#ffedcf 8%,#ffedcfed 26%,transparent 65%);z-index:-1}small{color:#a54521;font:bold 13px monospace;letter-spacing:1px}h1{font-size:36px;margin:4px 0;letter-spacing:-1px}p{margin:5px 0;color:#605f59}.grid{display:grid;grid-template-columns:275px 1fr;gap:22px}section,aside,dialog{background:#fffefa;border:1px solid #e3e0d7;border-radius:17px;padding:23px;min-width:0}aside{padding:20px 14px;align-self:start}.row{justify-content:space-between}aside .row{padding:0 8px}progress{width:94%;display:block;margin:14px auto 22px;height:7px;accent-color:#fa7137;border:none}progress::-webkit-progress-bar{background:#efede6;border-radius:8px}progress::-webkit-progress-value{background:coral;border-radius:8px}aside button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:11px;margin:3px 0;font-size:14px}.active,code{color:#ad4118;background:#ffebdc;font-weight:600}em{font:13px monospace;color:#76776f;border:1px solid #dfdfd6;border-radius:50%;width:27px;height:27px;display:grid;place-items:center}.active em,.primary{background:#ff763d;border-color:transparent;color:#231f1a;font-weight:bold}aside label{display:block;font-size:12px;color:#827d73;margin:17px 10px 6px}h2{margin:6px 0;font-size:25px}code{padding:3px 7px;border-radius:5px}article{background:#21252c;border-radius:13px;color:#eee;margin:20px 0 13px;overflow:hidden;font:15px/1.7 monospace}article .row{background:#30343c;padding:7px 16px;color:#c8cbd3;font-size:13px}article button{padding:4px 7px}article button:hover{background:#464954}#screen{height:235px;overflow:auto;padding:20px;cursor:text}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit}form{gap:8px;color:#90deb2}input{background:none;border:0;outline:0;color:white;min-width:0;flex:1;caret-color:#ff8958}.primary:hover{background:#ff955d}#msg{color:#476d51;margin:10px 0}dialog{width:min(510px,94%)}dialog::backdrop{background:#18203180}footer{text-align:center;padding:25px;color:#777;font-size:13px}a{color:inherit}#hint{background:#faf2df;padding:14px;border-radius:10px}summary{cursor:pointer}#book p{margin:13px 0}#dots{color:#ff8467;letter-spacing:3px;text-shadow:16px 0 #ffca60,32px 0 #79d89b}
+@media(max-width:760px){.grid{display:flex;flex-direction:column}aside{width:100%;order:2}#banner{padding:20px;margin:15px 0}h1{font-size:26px}#banner p{max-width:55%;font-size:13px}#banner:before{background:linear-gradient(90deg,#ffedcf 30%,transparent 85%)}section{padding:15px}nav button{padding:6px;font-size:13px}nav{gap:3px}b.logo{font-size:17px}article{font-size:13px}form{flex-wrap:wrap}#screen{padding:11px}input{min-width:90px}}
+</style>
+<link rel="stylesheet" href="terminal.css"><header><nav><b class=logo><i>&gt;_</i>Linux 小径</b><a href="index.html">生产实战</a><button onclick="book.showModal()">▤　命令速查</button><button onclick="start(12)">〉_ 自由练习</button></nav></header>
+<main><div id=banner><canvas id=art height=84></canvas><small>LINUX　/　入门路线</small><h1>Linux 命令行入门</h1><p>从第一条命令开始，在终端里边学边练。</p></div>
+<div class=grid><aside id=menu></aside><section><div class=row><small id=num></small><button onclick="start(idx)">↻　重练</button></div><h2 id=title></h2><p id=desc></p><div id=task style="margin-top:14px"></div>
+<button id=hintBtn onclick="hint.hidden=!hint.hidden">查看提示</button><div id=hint hidden></div><article id=terminal></article>
+<div id=msg role=status></div><button id=next hidden class=primary></button></section></div><footer>仅在浏览器内模拟运行 · 如有疑问，可以把命令和输出发给 Codex · <a href="https://linux-trail-lab.tangydell2048.chatgpt.site/linux-trail-lab.zip" download>下载源码（MIT）</a> · <a href="vendor/LICENSE.txt">第三方许可</a></footer></main>
+<dialog id=book><div class=row><h2>命令速查</h2><a href="index.html">生产实战</a><button onclick="book.close()">关闭 ×</button></div><div id=list></div><a href="https://www.gnu.org/software/coreutils/manual/html_node/" target=_blank>GNU Coreutils 手册 ↗</a>　<a href="https://www.gnu.org/software/bash/manual/bash.html" target=_blank>Bash 手册 ↗</a></dialog>
+<script src="terminal.js"></script><script src="coach.js"></script><script>
+const c=art.getContext('2d')
+function draw(){
+let w=art.width=Math.round(84*banner.clientWidth/banner.clientHeight),x=w-69
+function r(a,b,d,e,f){c.fillStyle=f;c.fillRect(Math.round(a),Math.round(b),d,e)}
+for(let i=0;i<84;i++)r(0,i,w,1,['#ffbd84','#ffc891','#ffd49b','#ffdda6','#ffe6ad'][Math.min(4,i>>3)])
+for(let j=-12;j<=12;j++){let k=Math.round(Math.sqrt(144-j*j));r(x-41-k,26+j,k*2,1,'#fff8ca')}
+for(let a of [x-117,x+31,x-10])for(let j=0;j<3;j++)r(a-5*j,10+3*j+(a%7),11+j*8,3,'#fff2ca')
+;['#ef9864','#ce7053','#744b48','#35343a'].forEach((col,j)=>{
+for(let i=0;i<w;i++){
+let t=w-i,y=44+j*10+Math.sin(t/17+j*4)*6+Math.sin(t/7)*2+Math.sin(i*8)*1.3
+if(j==3)y=65+Math.abs(t-60)*.15+Math.sin(i/5)
+r(i,y,1,84,col)
+if(j>0&&i%7==0&&Math.abs(t-58)>20){let h=5+Math.floor((1+Math.cos(i))*j*3);for(let l=0;l<h;l++){let b=Math.floor(l*.23);r(i-b,y-h+l,2*b+1,2,col)}}
+}})
+let pal={k:'#23242c',w:'#fff4d9',o:'#ff952b',g:'#85818a',b:'#c24b22',a:'#ff763d'}
+;['    kkkkk   ','   kggkkkk  ','  kkkkkkkkk ','  kkkwwkkwwk','  kkwkwkwkwk','  kkwwwwoook',' kkkwwwoooow','kbkkkwwwwwwk','kakkkkwwwwwk','kakkkkwwwwwk','kbkkkwwwwwwk',' kkkkwwwwwkk','  kkkkkkkkk ','  oooo oooo '].forEach((s,j)=>[...s].forEach((v,i)=>{if(pal[v])r(x+i*2,38+j*2,2,2,pal[v])}))
+}
+onresize=draw;draw()
+const lessons=[
+['查看当前位置','打开 WSL 后，提示符里的 ~ 代表你的家目录。pwd 会显示当前目录的完整路径。','输入 pwd 查看你现在在哪里。','pwd','/home/student 是模拟用户的家目录。在自己的 WSL 中，你会看到自己的用户名。'],
+['列出目录内容','ls 会列出当前目录里的文件和子目录。Linux 区分大小写。','列出家目录的内容，找找 Documents。','ls','Documents 是目录，notes.txt 是文本文件。'],
+['进入子目录','cd 后面加空格和目标路径。相对路径从当前位置算起。','进入 Documents 目录。','cd Documents','成功切换时通常没有输出。观察提示符里的路径变化。'],
+['返回上一级','一个点 . 表示当前目录，两个点 .. 表示父目录。','从 Documents 返回家目录。','cd ..','也可以用 cd ~ 从任意位置直接回家。'],
+['创建练习目录','mkdir 用来创建目录。每关都会给你独立的练习环境。','在家目录创建名为 lab 的目录。','mkdir lab','可以再运行 ls 检查目录。'],
+['创建空文件','touch 能创建不存在的空文件，也能更新已有文件的时间戳。','在当前目录创建 todo.txt。','touch todo.txt','再对同一文件运行 touch 不会清空内容。'],
+['读取文本','cat 可以把文件内容打印到终端。','读出 notes.txt 的内容。','cat notes.txt','每个换行符都会让下一条记录另起一行。'],
+['复制文件','cp 的两个参数依次是源文件和目标文件。已有目标可能被覆盖。','把 notes.txt 复制为 backup.txt。','cp notes.txt backup.txt','现在原件和副本都在，可以用 ls 检查。'],
+['重命名文件','mv 可以移动文件。在同一目录里移动到新名字就是重命名。','将 notes.txt 改名为 plan.txt。','mv notes.txt plan.txt','用 ls 检查，旧名称应该消失了。'],
+['筛选文本','grep 会打印包含指定模式的行。本练习支持普通文字搜索。','在 notes.txt 中查找包含 Linux 的行。','grep Linux notes.txt','默认区分大小写，linux 和 Linux 匹配结果不同。'],
+['统计行数','wc 的 -l 选项统计换行符。这里的每条记录都以换行符结尾。','统计 notes.txt 的行数。','wc -l notes.txt','-l 是小写字母 L。文件末尾没有换行符时，计数可能比看到的行数少一。'],
+['综合挑战','试着回忆切换目录、列出内容和读取文件的命令。','进入 Documents，查看目录内容，再读出里面的文本文件。','cd Documents → ls → cat guide.txt','你已经完成了路径导航和文件读取。明天试着在 WSL 中不看提示再走一遍。'],
+['自由练习','所有改动只在本次模拟练习中生效。重练可恢复初始文件。','试试 help 查看支持的命令。','help','']]
+const H='/home/student',D=H+'/Documents',N=H+'/notes.txt',notes='Learn Linux\nPractice Bash\nReview Linux\n'
+const term=createTerminal(baseResult,t=>msg.textContent=t)
+let idx=0,done=[],goals=new Set()
+try{done=JSON.parse(localStorage.linuxPath||'[]');idx=Number(localStorage.linuxIdx)||0}catch{}
+function menuDraw(){
+menu.innerHTML='<div class=row><b>课程目录</b><small>'+done.length+' / 12</small></div><progress max=12 value='+done.length+'></progress>'+lessons.slice(0,12).map(([t],i)=>(i%4?'':'<label>'+['01　终端与路径','02　文件操作','03　文本与挑战'][i/4]+'</label>')+'<button onclick="start('+i+');scrollTo(0,0)" class="'+(idx===i?'active':'')+'"><em>'+(done.includes(i)?'✓':i+1)+'</em>'+t+'</button>').join('')
+}
+const explanations=['pwd 会把提示符中的 ~ 展开为完整的家目录路径。','ls 后面不加路径时，默认查看当前目录。','cd 后面加一个空格，再写子目录的名字。注意大写的 D。','.. 表示当前目录的父目录，和 cd 之间要有空格。','mkdir 后写想创建的目录名。成功时通常没有输出，可以用 ls 检查。','touch 后写文件名。已有文件的内容不会被清空。','cat 后接文件路径，会逐行输出文件内容。','第一个参数是原件，第二个是新副本。复制后两份文件都应存在。','第一个参数是旧名，第二个是新名。改名成功后旧名会消失。','grep 后先写关键词，再写文件路径。匹配时默认区分大小写。','-l 是小写字母 L，会统计换行符数量。','先进入目录，再列出文件，最后读取文件。可逐行运行。','可试试重定向 echo hello > a.txt，再运行 cat a.txt。']
+function start(i){
+  idx=i;goals.clear()
+  let [t,d,q,h]=lessons[i];num.textContent=i===12?'PLAYGROUND':'LESSON '+String(i+1).padStart(2,'0')+' / 12'
+  document.getElementById('title').textContent=t;desc.textContent=d;task.innerHTML='<b>练习任务　</b>'+q.replace(/([A-Za-z][A-Za-z.]*)/g,'<code>$1</code>')
+  hint.hidden=next.hidden=true;msg.textContent='';hint.innerHTML='<p>'+explanations[i]+'</p><div class="sample"><code></code><button>填入终端</button></div>'
+  const sample=h.replaceAll(' → ','; ');hint.querySelector('code').textContent=sample;hint.querySelector('button').onclick=()=>term.fill(sample)
+  menuDraw();term.init(-i-1);try{localStorage.linuxIdx=i}catch{}
+}
+function baseResult(d,s){
+  if(idx===12||!next.hidden)return
+  for(let x of d.hits)goals.add(x)
+  if(goals.size===(idx===11?3:1)){
+    if(!done.includes(idx))done.push(idx);try{localStorage.linuxPath=JSON.stringify(done)}catch{}menuDraw()
+    msg.textContent='✓ 完成！'+lessons[idx][4];next.hidden=false;next.textContent=idx===11?'自由练习':'下一课';next.onclick=()=>start(idx+1)
+  }else msg.textContent=nudge(d,s,'')||(idx===11?'综合进度 '+goals.size+' / 3，继续练习。':d.exitCode?'检查上面的报错，或展开提示。':'可以继续尝试，当前目标是'+lessons[idx][2])
+}
+list.innerHTML=lessons.slice(0,11).map(([t,d,q,h])=>'<p><code>'+h+'</code>　'+t+'</p>').join('')+'<p>whoami 显示用户名 · echo 输出文字 · clear 清屏</p><p>~ 家目录　/ 根目录　. 当前目录　.. 父目录</p>'
+start(idx)
+</script></html>
