@@ -7,7 +7,7 @@
 <main><div id=banner><canvas id=art height=84></canvas><small>LINUX　/　入门路线</small><h1>Linux 命令行入门</h1><p>从第一条命令开始，在终端里边学边练。</p></div>
 <div class=grid><aside id=menu></aside><section><div class=row><small id=num></small><button onclick="start(idx)">↻　重练</button></div><h2 id=title></h2><p id=desc></p><div id=task style="margin-top:14px"></div>
 <button id=hintBtn onclick="hint.hidden=!hint.hidden">查看提示</button><div id=hint hidden></div><article id=terminal></article>
-<div id=msg role=status></div><button id=next hidden class=primary></button></section></div><footer>仅在浏览器内模拟运行 · 如有疑问，可以把命令和输出发给 Codex · <a href="https://linux-trail-lab.tangydell2048.chatgpt.site/linux-trail-lab.zip" download>下载源码（MIT）</a> · <a href="vendor/LICENSE.txt">第三方许可</a></footer></main>
+<div id=msg role=status></div><button id=next hidden class=primary></button></section></div><footer>仅在浏览器内模拟运行 · 如有疑问，可以把命令和输出发给 Codex · <a href="https://github.com/kryiyi-lab/linux-trail-lab/archive/refs/heads/main.zip" download>下载源码（MIT）</a> · <a href="vendor/LICENSE.txt">第三方许可</a></footer></main>
 <dialog id=book><div class=row><h2>命令速查</h2><a href="index.html">生产实战</a><button onclick="book.close()">关闭 ×</button></div><div id=list></div><a href="https://www.gnu.org/software/coreutils/manual/html_node/" target=_blank>GNU Coreutils 手册 ↗</a>　<a href="https://www.gnu.org/software/bash/manual/bash.html" target=_blank>Bash 手册 ↗</a></dialog>
 <script src="terminal.js"></script><script src="coach.js"></script><script>
 const c=art.getContext('2d')
