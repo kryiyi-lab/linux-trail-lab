@@ -1,12 +1,12 @@
 # Linux 小径 · Linux Trail Lab
 
-[在线练习](https://linux-trail-lab.tangydell2048.chatgpt.site/) · [基础课](https://linux-trail-lab.tangydell2048.chatgpt.site/basic.html) · [脚本工坊](https://linux-trail-lab.tangydell2048.chatgpt.site/#code) · [容量推演](https://linux-trail-lab.tangydell2048.chatgpt.site/#sim)
+[在线练习](https://kryiyi-lab.github.io/linux-trail-lab/) · [基础课](https://kryiyi-lab.github.io/linux-trail-lab/basic.html) · [脚本工坊](https://kryiyi-lab.github.io/linux-trail-lab/#code) · [容量推演](https://kryiyi-lab.github.io/linux-trail-lab/#sim)
 
 一个中文互动课堂，面向学习 Linux、运维开发、站点可靠性工程和 Web 安全防护的同学。浏览器提供模拟终端、虚拟文件系统、工单数据和脚本测试，无需连接真实服务器。
 
 ## 从一张工单开始
 
-[第 7 关](https://linux-trail-lab.tangydell2048.chatgpt.site/?case=7) 里，订单服务的 6 个 Pod 都在运行，可用后端只剩 2 个。试着在站内终端分别查看运行状态和就绪状态。
+[第 7 关](https://kryiyi-lab.github.io/linux-trail-lab/?case=7) 里，订单服务的 6 个 Pod 都在运行，可用后端只剩 2 个。试着在站内终端分别查看运行状态和就绪状态。
 
 ```bash
 kubectl get pods
