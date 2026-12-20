@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="44" viewBox="0 0 184 44" role="img">
+  <title>在线体验</title>
+  <rect x="1" y="1" width="182" height="42" rx="11" fill="#ff824b" stroke="#272a35" stroke-width="2"/>
+  <path d="M20 15l8 7-8 7m13-1h8" fill="none" stroke="#162334" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="105" y="28" text-anchor="middle" font-size="17" font-family="Arial, sans-serif" font-weight="bold" letter-spacing="3" fill="#162334">在线体验</text>
+</svg>

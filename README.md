@@ -1,17 +1,46 @@
-# Linux 小径 · Linux Trail Lab
+[![Linux 小径 · Linux Trail Lab](docs/images/banner.svg)](https://kryiyi-lab.github.io/linux-trail-lab/)
 
-> **🌐 在线体验**　[https://kryiyi-lab.github.io/linux-trail-lab/](https://kryiyi-lab.github.io/linux-trail-lab/)
+<p align="center"><strong>简体中文</strong> · <a href="README_EN.md">English</a></p>
 
-[![测试与部署](https://github.com/kryiyi-lab/linux-trail-lab/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/kryiyi-lab/linux-trail-lab/actions/workflows/pages.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+<h1 align="center">Linux 小径 · 在浏览器里练习值班排障</h1>
 
-在浏览器里练习 Linux 排障、运维自动化和 Web 安全防护。打开工单，在模拟终端中查日志、核对指标、选择处置方案，再用恢复后的数据验证判断。无需登录、安装软件或准备服务器。
+<p align="center">
+  <a href="https://kryiyi-lab.github.io/linux-trail-lab/"><img src="docs/images/open-zh.svg" width="184" alt="在线体验"></a><br>
+  <a href="https://kryiyi-lab.github.io/linux-trail-lab/"><strong>https://kryiyi-lab.github.io/linux-trail-lab/</strong></a><br>
+  无需注册、安装软件或准备服务器
+</p>
 
-## 试一张工单：6 个 Pod 都在运行，为什么只有 2 个能接单？
+<p align="center">
+  <a href="https://github.com/kryiyi-lab/linux-trail-lab/actions/workflows/pages.yml"><img alt="测试与部署" src="https://github.com/kryiyi-lab/linux-trail-lab/actions/workflows/pages.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/badge/License-MIT-267354"></a>
+</p>
 
-午餐高峰前，订单服务刚完成一轮滚动更新。看板上所有 Pod 的状态都是 `Running`，网关可用后端却只剩两个。发布平台已经暂停放量，你会先查什么？
+**凌晨 02:14，订单库所在的根分区已用 98%。你敢直接删掉最大的日志吗？**
 
-打开[订单服务工单](https://kryiyi-lab.github.io/linux-trail-lab/?case=7)，在**网页中的终端**逐条执行：
+打开[第 1 张工单](https://kryiyi-lab.github.io/linux-trail-lab/?case=1)，在模拟终端里输入 `df -h /`。你需要找出哪些文件占用了空间，确认哪些可以安全移走，最后核对磁盘用量和订单写入是否恢复。整个过程在浏览器内完成。
+
+[![第 1 题终端实录。依次检查分区、目录和日志，按策略移走已校验的归档副本，再次检查，使用率从 98% 降至 63%](docs/images/disk.gif)](https://kryiyi-lab.github.io/linux-trail-lab/?case=1)
+
+## 从哪里开始
+
+| 想练什么 | 打开练习 | 试着回答 |
+| --- | --- | --- |
+| Linux 命令入门 | [12 关基础课与自由练习](https://kryiyi-lab.github.io/linux-trail-lab/basic.html) | 怎样从文件中筛出符合条件的行？ |
+| 运维与 SRE 值班 | [20 张模拟工单](https://kryiyi-lab.github.io/linux-trail-lab/#lab) | Nginx 报 502 时，怎么判断上游服务是否在监听正确的端口？ |
+| Bash 自动化 | [4 道脚本题 · 20 组测试](https://kryiyi-lab.github.io/linux-trail-lab/#code) | 新版没有收到请求，脚本该放行还是报告样本不足？ |
+| 容量规划 | [3 个交互模型](https://kryiyi-lab.github.io/linux-trail-lab/#sim) | 加了应用副本，支付服务为什么仍然过载？ |
+| Web 安全防护 | [从第 15 题开始](https://kryiyi-lab.github.io/linux-trail-lab/?case=15) | 修复授权回归后，怎样同时验证允许与拒绝两类请求？ |
+| 面试与复盘 | [练习记录与 Markdown 导出](https://kryiyi-lab.github.io/linux-trail-lab/#stats) | 哪条证据支持你的判断？什么情况下应该回退？ |
+
+初次练习可以点击「查什么」「拆参数」「看示例」。再次挑战时，在取证前开启**独立考核**。脚本工坊还提供 Python 练习包，可下载到本地练习相同的需求。
+
+| [值班实战](https://kryiyi-lab.github.io/linux-trail-lab/?case=7) | [脚本工坊](https://kryiyi-lab.github.io/linux-trail-lab/#code) | [容量推演](https://kryiyi-lab.github.io/linux-trail-lab/#sim) |
+| :---: | :---: | :---: |
+| [![Kubernetes 就绪探针工单](docs/images/on-call.png)](docs/images/on-call.png) | [![灰度发布门禁脚本编辑器](docs/images/scripts.png)](docs/images/scripts.png) | [![调节应用副本和重试预算](docs/images/capacity.png)](docs/images/capacity.png) |
+
+## 进阶挑战 · 6 个 Pod 都在运行，为什么只有 2 个能接单？
+
+午餐高峰前，订单服务正在滚动更新。发布平台暂停了放量。打开[第 7 张工单](https://kryiyi-lab.github.io/linux-trail-lab/?case=7)，在**网页终端**逐条执行下面的命令。先对照 `READY` 和 `STATUS`，再用事件和发布记录解释两列的差异。
 
 ```bash
 kubectl get pods
@@ -19,34 +48,31 @@ kubectl describe pod orders-c
 cat ~/incident/release.diff
 ```
 
-先对照 `READY` 和 `STATUS` 两列，再查看探针事件。试着解释为什么没有重启的容器也可能接不到流量，以及你会用哪两项指标判断服务已经恢复。
-
 <details>
-<summary>查看排查思路</summary>
+<summary>展开排查思路与验收标准</summary>
 
-输出中有 4 个 Pod 显示 `0/1`。它们的容器仍在运行，但尚未就绪。`orders-c` 的就绪探针收到了 HTTP 404，说明服务回应了请求。对照 `release.diff` 可见，探针仍请求 `/health`，新版本却在 `/ready` 提供就绪检查。
+4 个 Pod 显示 `Running`，但就绪状态为 `0/1`。就绪探针请求 `/health` 时收到 HTTP 404，而发布记录显示新镜像在 `/ready` 提供就绪检查。延长等待时间无法修正路径。
 
-修复后，除了确认 6 个 Pod 都显示 `1/1`，还要核对网关的可用后端数是否恢复到 6。
+先在一个新副本上验证正确路径，再继续滚动更新。验收时核对 6 个副本是否全部就绪、网关是否有 6 个可用后端，以及最近 5 分钟的合成订单是否全部成功。
 
 </details>
 
-## 选择练习
+## 运行原理
 
-| 入口 | 练习内容 |
-| --- | --- |
-| [Linux 基础](https://kryiyi-lab.github.io/linux-trail-lab/basic.html) | 12 关，练习目录切换、文件操作与文本处理 |
-| [生产值班](https://kryiyi-lab.github.io/linux-trail-lab/#lab) | 20 张模拟工单，覆盖容器、网络、存储、发布、数据与 Web 防护 |
-| [脚本工坊](https://kryiyi-lab.github.io/linux-trail-lab/#code) | 4 道 Bash 题、20 组测试，另有可下载的 Python 练习 |
-| [容量推演](https://kryiyi-lab.github.io/linux-trail-lab/#sim) | 通过 3 个交互模型比较吞吐、成本和数据保护要求 |
-| [学习复盘](https://kryiyi-lab.github.io/linux-trail-lab/#stats) | 分别查看跟练与独立考核记录，导出 Markdown 报告 |
+```mermaid
+flowchart LR
+    UI["浏览器界面"] <-->|命令与输出| Lab["终端 Worker"]
+    Lab <--> FS["just-bash · 虚拟文件系统"]
+    Lab <--> Cases["工单快照与证据判定"]
+    UI <-->|脚本与测试结果| Grade["判题 Worker"]
+    UI <--> Storage["本地进度与草稿"]
+```
 
-第一次值班可以跟着分步提示收集证据。第二次切换到**独立考核**，隐藏提示，尝试自己说明故障影响、处置依据和验收标准。
-
-> 终端使用虚拟文件系统，支持部分 Bash 语法。服务、集群和监控数据来自模拟场景。请勿输入真实凭据或客户数据。进度、答案和草稿保存在当前浏览器中，换设备、浏览器或域名后不会自动同步。
+终端支持部分 Bash 语法，Docker、Kubernetes 和监控数据由练习场景模拟。命令不会提交给真实生产主机。请勿粘贴真实凭据或客户数据。学习记录保存在当前浏览器，换设备或域名后不会自动同步。
 
 ## 本地开发
 
-想修改课程或调试终端时，在 Linux、macOS 或 WSL 中准备好 Git 和 Python 3.7+，然后执行以下命令。仓库已包含浏览器依赖，启动网站无需安装 Node.js。
+准备 Git 和 Python 3.7+。仓库已包含浏览器依赖，启动课堂无需 Node.js。
 
 ```bash
 git clone https://github.com/kryiyi-lab/linux-trail-lab.git
@@ -54,36 +80,21 @@ cd linux-trail-lab
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-在本机浏览器打开 <http://127.0.0.1:8000/>，在终端按 `Ctrl+C` 停止服务。如果端口已被占用，把命令和网址中的 `8000` 同时换成 `18080`。请通过 HTTP 访问，直接双击 HTML 文件可能导致浏览器拦截 ES 模块或 Web Worker。
+在本机打开 <http://127.0.0.1:8000/>，按 `Ctrl+C` 停止服务。端口被占用时，把命令和网址中的 `8000` 同时换成 `18080`。直接双击 HTML 文件可能导致浏览器拦截模块和 Web Worker。
 
-### 测试与部署
+**测试与部署**　使用 Node.js 22+ 在项目根目录运行 `npm test`。推送到 `main` 后，[GitHub Actions](.github/workflows/pages.yml) 会先运行测试，通过后将 `dist/` 发布到 GitHub Pages。[查看部署记录](https://github.com/kryiyi-lab/linux-trail-lab/actions/workflows/pages.yml)
 
-使用 Node.js 22 或更高版本，在项目根目录运行回归测试：
+## 路线图与贡献
 
-```bash
-npm test
-```
+下面是待讨论的方向，欢迎在 [Issues](https://github.com/kryiyi-lab/linux-trail-lab/issues) 提供场景或反馈。
 
-仅当需要重新打包浏览器终端依赖时，执行以下命令：
+- [ ] 为同一工单提供多组故障样本，让复练时的指标和日志发生变化。
+- [ ] 给容量推演增加分区负载不均的场景，观察平均吞吐掩盖的积压。
+- [ ] 增加练习记录的本地导入与导出，方便在不同设备间迁移。
 
-```bash
-npm ci --ignore-scripts
-npm run build:vendor
-npm test
-```
+第一次贡献可以从补一条等价排查命令的测试开始。[贡献指南](CONTRIBUTING.md) 列出了代码入口、样本要求和验证步骤。
 
-每次推送到 `main`，[GitHub Actions](.github/workflows/pages.yml) 都会运行测试。测试通过后，工作流将 `dist/` 发布到 GitHub Pages。可在[部署记录](https://github.com/kryiyi-lab/linux-trail-lab/actions/workflows/pages.yml)查看每次运行结果。
-
-### 参与贡献
-
-| 想修改的内容 | 从这里开始 |
-| --- | --- |
-| 工单、场景与提示 | [cases.js](dist/cases.js)、[scenarios.js](dist/scenarios.js)、[coach.js](dist/coach.js) |
-| 模拟终端与证据判定 | [terminal.js](dist/terminal.js)、[engine.js](dist/engine.js) |
-| 脚本题与判题逻辑 | [problems.js](dist/problems.js)、[grade.js](dist/grade.js) |
-| 容量模型 | [simulator.js](dist/simulator.js) |
-
-欢迎提交修复或新练习。新增工单请使用合成数据，在 [tests/](tests/) 补充测试，并在 PR 中说明如何复现问题、如何验证结果。
+如果这些练习对你有用，可以点 **Star** 收藏。想接收版本通知，可选择 **Watch → Custom → Releases**。[查看 Star 历史](https://star-history.com/#kryiyi-lab/linux-trail-lab&Date)
 
 ## 许可证
 
