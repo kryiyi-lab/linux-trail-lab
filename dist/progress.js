@@ -53,24 +53,29 @@ function dashboard(){
  <div><section><small>下一次练习</small><h2>${cases[next][0]}</h2><p>${due.length?'到了复习时间。试着不看提示，用另一组命令取证。':weak.length?'上次还未独立通过，先回忆关键指标，再动手。':numDone()===20?'完成全路线后，随机抽题巩固判断。':'先完成这张工单，再把重复排查写成脚本。'}</p><button class=primary onclick="goCase(${next},${Boolean(saved[next]?.passed)})">${saved[next]?.passed?'独立重练':'开始练习'}</button>
  <button onclick="randomCase()">随机考核</button><p class=note>跟练后隔 1 天复习。连续独立通过后，复习间隔依次为 1、3、7 天。</p></section>
  <section class="codingStats"><h3>编程实验</h3>${challenges.map((c,i)=>`<button onclick="openChallenge(${i})">${c.name}<span>${saved.code?.[i]?.passed?'✓ 5 / 5':'待提交'}</span></button>`).join('')}<h3>容量推演</h3>${drills.map((d,i)=>`<button onclick="drillId=${i};location.hash='sim'">${d.name}<span>${saved.plans?.[i]?'✓ 已通过':'待推演'}</span></button>`).join('')}</section></div></div>
+ <section class="fg-backup"><div><h2>我的学习记录</h2><p><a href="#handbook/saved">收藏 ${saved.study.pins.length} 项 · 错题 ${FieldGuide.mistakes().length} 项 →</a></p></div><div class="fg-buttons"><button class="light" id="fgBackup">备份进度</button><button class="light" id="fgRestore">导入备份</button></div><p class="note">备份包含课程进度、演练命令与输出、脚本草稿、面试回答与手册记录，不含自由终端文件。请妥善保管。</p><p id="fgImportStatus" role="status"></p></section>
  <section class="historyPanel"><h2>复盘与面试</h2><p>用自己的话说明影响、证据、处置和回退条件。选择下方的工单查看上一次通过记录。</p><div id="prior"></div></section>`
+ Backup.mount()
  const done=ids.filter(i=>saved[i]?.passed).sort((a,b)=>(latest(b)?.date||0)-(latest(a)?.date||0))
  if(!done.length)$('prior').textContent='完成第一张工单后，这里会出现你的实际命令和验收记录。'
  for(const i of done)evidenceBlock($('prior'),i)
 }
 function openChallenge(i){challengeId=i;if(location.hash==='#code')workshop(i);else location.hash='code'}
 function route(){
- const tab=location.hash==='#sim'?'sim':location.hash==='#code'?'code':location.hash==='#stats'?'stats':'lab'
- for(const section of ['lab','code','sim','stats']){
+ const tab=/^#handbook(?:\/|$)/.test(location.hash)?'handbook':location.hash==='#sim'?'sim':location.hash==='#code'?'code':location.hash==='#stats'?'stats':'lab'
+ for(const section of ['lab','code','sim','handbook','stats']){
    $(section).hidden=section!==tab
    const link=$('nav'+section[0].toUpperCase()+section.slice(1))
    if(section===tab)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')
  }
- const titles={sim:['SRE　 /　 容量与风险','容量推演','调整资源与流量，让业务目标和安全边界同时成立。'],lab:['ON CALL　 /　 生产实战','运维开发与 Web 安全','20 张值班工单 · 查证据，做决策，验恢复。'],code:['AUTOMATION　 /　 自动化','脚本工坊','把手动排查写成能反复运行的 Bash 脚本。'],stats:['REVIEW　 /　 训练记录','能力复盘','看看哪些场景已经能独立处理。']}
+ const titles={handbook:['FIELD GUIDE　 /　 运维开发','值班手册','按现象找命令，读懂输出，再到模拟现场验证。'],sim:['SRE　 /　 容量与风险','容量推演','调整资源与流量，让业务目标和安全边界同时成立。'],lab:['ON CALL　 /　 生产实战','运维开发与 Web 安全','20 张值班工单 · 查证据，做决策，验恢复。'],code:['AUTOMATION　 /　 自动化','脚本工坊','把手动排查写成能反复运行的 Bash 脚本。'],stats:['REVIEW　 /　 训练记录','能力复盘','看看哪些场景已经能独立处理。']}
  ;['badge','pageTitle','lead'].forEach((x,i)=>$(x).textContent=titles[tab][i])
+ document.title=tab==='lab'?'Linux 小径 · 运维开发与 Web 安全':titles[tab][1]+' · Linux 小径'
  if(tab==='code')workshop(challengeId);else stopGrade()
  if(tab==='sim')simulate(drillId)
  if(tab==='stats')dashboard()
+ if(tab==='handbook')FieldGuide.render()
+ else if(typeof FieldGuide!=='undefined')FieldGuide.stop()
  draw();scrollTo(0,0)
 }
 window.onhashchange=route

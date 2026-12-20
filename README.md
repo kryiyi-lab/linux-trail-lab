@@ -15,6 +15,8 @@
   <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/badge/License-MIT-267354"></a>
 </p>
 
+[**值班手册**](https://kryiyi-lab.github.io/linux-trail-lab/#handbook)　·　[36 条 Linux 命令速查](docs/commands.md)　·　[每日一练](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/daily)　·　[面试自测](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/interview)　·　[我的收藏与错题](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/saved)
+
 **凌晨 02:14，订单库所在的根分区已用 98%。你敢直接删掉最大的日志吗？**
 
 打开[第 1 张工单](https://kryiyi-lab.github.io/linux-trail-lab/?case=1)，在模拟终端里输入 `df -h /`。你需要找出哪些文件占用了空间，确认哪些可以安全移走，最后核对磁盘用量和订单写入是否恢复。整个过程在浏览器内完成。
@@ -38,6 +40,17 @@
 | [值班实战](https://kryiyi-lab.github.io/linux-trail-lab/?case=7) | [脚本工坊](https://kryiyi-lab.github.io/linux-trail-lab/#code) | [容量推演](https://kryiyi-lab.github.io/linux-trail-lab/#sim) |
 | :---: | :---: | :---: |
 | [![Kubernetes 就绪探针工单](docs/images/on-call.png)](docs/images/on-call.png) | [![灰度发布门禁脚本编辑器](docs/images/scripts.png)](docs/images/scripts.png) | [![调节应用副本和重试预算](docs/images/capacity.png)](docs/images/capacity.png) |
+
+## 值班手册 · 遇到问题时，从现象开始查
+
+- **值班排障**　打开[网关 502](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/cases/2)，从错误日志到实际监听地址，逐步核对命令、输出和判断依据。20 份手册都能跳转到对应工单。
+- **命令速查**　搜「端口」或 [awk](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/commands/awk)，点击「带到自由终端」，确认命令后按 Enter。也可以直接在 GitHub 查阅[命令速查表](docs/commands.md)。
+- **每日一练**　[20 道值班判断题](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/daily)按本地日期轮换。每天保留首次回答，答错可以重练。试试[总吞吐有余量，Kafka 为什么还在积压？](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/quiz/13)
+- **面试自测**　用 60 秒回答[就绪探针与存活探针](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/interview/7)的追问。先作答再对照，拿不准的题可以加入错题本。
+
+[![命令速查示例，从 awk 参数解释进入自由终端练习](docs/images/handbook.png)](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/commands/awk)
+
+手册可以导出 Markdown，也可以只导出[自己收藏的条目](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/saved)。换设备时，在[能力复盘](https://kryiyi-lab.github.io/linux-trail-lab/#stats)点「备份进度」，再在新浏览器导入 JSON。确认导入会替换该浏览器的课程记录，建议先备份。文件含演练命令、输出片段、脚本草稿和个人回答，请妥善保管。自由终端文件不随备份迁移。
 
 ## 自由终端 · 给访问日志做一次统计
 
@@ -103,11 +116,11 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 ## 路线图与贡献
 
-下面是待讨论的方向，欢迎在 [Issues](https://github.com/kryiyi-lab/linux-trail-lab/issues) 提供场景或反馈。
+下面是近期方向与进展，欢迎在 [Issues](https://github.com/kryiyi-lab/linux-trail-lab/issues) 提供场景或反馈。
 
 - [ ] 为同一工单提供多组故障样本，让复练时的指标和日志发生变化。
 - [ ] 给容量推演增加分区负载不均的场景，观察平均吞吐掩盖的积压。
-- [ ] 增加练习记录的本地导入与导出，方便在不同设备间迁移。
+- [x] 备份并恢复学习记录、收藏、错题和脚本草稿。
 
 第一次贡献可以从补一条等价排查命令的测试开始。[贡献指南](CONTRIBUTING.md) 列出了代码入口、样本要求和验证步骤。
 

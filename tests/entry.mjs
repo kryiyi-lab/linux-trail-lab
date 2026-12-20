@@ -9,7 +9,7 @@ function visit(search,current,hash='#lab'){
   const saved={current}
   let active
   runInNewContext(script,{
-    window:{},location:{search,hash},URLSearchParams,cases,saved,
+    window:{},document:{},location:{search,hash},URLSearchParams,cases,saved,
     $:key=>key==='resumeCase'?resume:{setAttribute(){},removeAttribute(){}},
     openCase(i,remember=true){active=i;if(remember)saved.current=i},
     goCase(i){active=i},

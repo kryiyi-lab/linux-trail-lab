@@ -9,9 +9,9 @@
 #banner{padding:22px 30px}h1{font-size:32px}aside button{font-weight:600;padding:14px 10px}#screen{height:180px}article{margin:14px 0}#task{background:#f6f4ed;border-radius:10px;padding:14px;margin-top:15px}#task button{padding:6px 9px;font-size:14px}nav a{text-decoration:none;font-size:14px;padding:6px}#details{overflow-wrap:anywhere;font-size:14px;color:#606157}#metric{border-left:3px solid coral;padding-left:12px;font-size:14px}#metric strong{display:block;font: bold 22px monospace}#steps{display:flex;gap:5px;margin:16px 0;font-size:13px}#steps span{flex:1;border-bottom:3px solid #ece9e0;padding-bottom:6px}#steps .on{border-color:coral;color:#a93a12}#steps .pass{border-color:#579a72;color:#347050}.pick{display:block;text-align:left;background:white;border:1px solid #dedbd3;width:100%;margin-top:9px;padding:12px!important}#answer{margin-top:12px}textarea{width:100%;padding:12px;border:1px solid #c7c6bd;border-radius:8px;font:inherit;resize:vertical}#review p,details{margin:12px 0}#review{overflow-wrap:anywhere}#review details{background:#f6f4ed;padding:12px;border-radius:8px}#choices{color:#a44019}#task b{display:block}#task code{overflow-wrap:anywhere}#support{font-size:14px;color:#88552c}#mode{accent-color:coral}button:disabled{opacity:.55;cursor:default}#feedback{color:#a34622}#deck{max-height:60vh;overflow:auto}#deck button{display:block;text-align:left;width:100%}#deck p{white-space:pre-wrap;overflow-wrap:anywhere}#terminal input{width:90px}#terminal input:focus{outline:none}#terminal form{display:flex;flex-wrap:nowrap}#terminal form button{font-size:13px;color:#252526;background:#ffa271}#terminal pre{color:#e0e5ec}#terminal [hidden]{display:none}#terminal[hidden]{display:none}summary{font-weight:600}#task .row{flex-wrap:wrap}#menu a{display:block;padding:12px 8px;font-size:14px}#statusline{color:#579a72;font-size:13px}#note{font-size:13px}#menu .active{color:#9c3612}#mobile{display:none}
 @media(max-width:760px){#mobile{display:block}#banner{padding:16px}h1{font-size:23px}nav a,nav button{font-size:12px;padding:4px}#title{font-size:19px}#metric{min-width:86px;font-size:12px}#terminal form span{font-size:11px}#terminal form button{padding:4px}#steps{font-size:12px}#screen{height:170px}}
 </style>
-<link rel="stylesheet" href="terminal.css"><link rel="stylesheet" href="practice.css"><link rel="stylesheet" href="play-link.css">
+<link rel="stylesheet" href="terminal.css"><link rel="stylesheet" href="practice.css"><link rel="stylesheet" href="play-link.css"><link rel="stylesheet" href="handbook.css">
 <header><nav><b class=logo><i>&gt;_</i>Linux 小径</b>
-<div class=routes><a href="#lab" id=navLab>值班实战</a><a href="#code" id=navCode>脚本工坊</a><a id=navSim href="#sim">容量推演</a><a href="#stats" id=navStats>能力复盘</a></div>
+<div class=routes><a href="#lab" id=navLab>值班实战</a><a href="#code" id=navCode>脚本工坊</a><a id=navSim href="#sim">容量推演</a><a href="#handbook" id=navHandbook>值班手册</a><a href="#stats" id=navStats>能力复盘</a></div>
 <a class="playLink" href="playground.html" target="_blank" rel="noopener" title="在新标签页打开自由终端"><span aria-hidden="true">&gt;_</span> 自由终端 ↗</a>
 <a class="introLink" href="basic.html">基础课</a><button onclick="records()" class=notebook>交接本</button></nav></header>
 <main>
@@ -25,10 +25,15 @@
 <div id=steps></div><div id=task></div><div id=feedback role=status></div>
 <div id=coach role=status></div><article id=terminal></article>
 <div id=details aria-live=polite></div><div id=review></div>
-<div class="row helpbar"><button onclick="guide.showModal()">练习说明</button><a id=support rel=noopener target=_blank>查阅原文</a></div>
+<div class="row helpbar"><button id="casePin" aria-pressed="false"></button><button onclick="guide.showModal()">练习说明</button><a id=support rel=noopener target=_blank>查阅原文</a></div>
 </section></div></div>
-<div id=code hidden></div><div id=sim hidden></div><div id=stats hidden></div>
+<div id=code hidden></div><div id=sim hidden></div><div id=stats hidden></div><div id=handbook hidden></div>
 <footer>浏览器内模拟演练 · 服务与监控使用样本数据 · 进度保存在本浏览器<br>切换工单会重置模拟环境。请勿输入真实凭据或客户数据。 · <a href="https://github.com/kryiyi-lab/linux-trail-lab/archive/refs/heads/main.zip" download>下载源码（MIT）</a> · <a href="vendor/LICENSE.txt">第三方许可</a></footer></main>
+<input type="file" id="fgFile" hidden accept=".json,application/json">
+<dialog id="fgConfirm" aria-labelledby="fgConfirmTitle"><h2 id="fgConfirmTitle">导入学习备份</h2>
+<p>备份时间　<span id="fgDate"></span></p><h3>当前浏览器</h3><p id="fgCurrent"></p><h3>备份文件</h3><p id="fgIncoming"></p>
+<p><strong>导入会替换本机全部课程记录、回答、草稿和手册收藏。</strong>自由终端文件不受影响。其他已打开的课堂页面请刷新后再练习。</p>
+<div class="fg-buttons"><button class="light" id="fgKeep">先备份当前记录</button><button onclick="this.closest('dialog').close()" autofocus>取消</button><button class="primary" id="fgReplace">确认替换</button></div></dialog>
 <dialog id=guide><div class=row><h2>如何练出独立排障能力</h2><button onclick="guide.close()">关闭 ×</button></div>
 <p>先写下你认为最可能的原因。用终端查证，尽量用一条新证据排除一个猜测。第 7 至 20 关的观测文件都在 <code>~/incident</code>，可以先运行 <code>ls ~/incident</code>。</p>
 <p>第一次不会时看「拆参数」，卡住再看「看示例」。计算指标后，选择影响最小的处置方案。变更后重新取证，别只看命令是否成功。</p>
@@ -36,5 +41,6 @@
 <p>到「脚本工坊」把重复操作写成代码。到「能力复盘」查看需要重练的项目，导出自己的模拟演练记录。</p></dialog>
 <dialog id=book><div class=row><h2>我的交接本</h2><button onclick="book.close()">关闭 ×</button></div><div id=deck></div><button class=primary onclick="saveNotes()">导出演练记录</button></dialog>
 <script src="cases.js"></script><script src="terminal.js"></script><script src="coach.js"></script>
-<script src="landscape.js"></script><script src="scenarios.js"></script><script src="problems.js"></script><script src="brief.js"></script><script src="course.js"></script><script src="workshop.js"></script><script src="simulator.js"></script><script src="progress.js"></script>
+<script src="landscape.js"></script><script src="scenarios.js"></script><script src="problems.js"></script><script src="brief.js"></script><script src="course.js"></script><script src="workshop.js"></script><script src="simulator.js"></script><script src="command-cards.js"></script><script src="field-data.js"></script><script src="handbook.js"></script>
+<script src="backup.js"></script><script src="progress.js"></script>
 </html>

@@ -28,11 +28,19 @@ for(const [i,m] of productionLabs.entries()){
 }
 let saved={},id,C,stage,step,trace=[],hintIndex=0,runInfo,gatePassed=false
 try{saved=JSON.parse(localStorage.opsTrail||'{}')||{}}catch{}
-function persist(){try{localStorage.opsTrail=JSON.stringify(saved)}catch{$('feedback').textContent='无法保存，请导出记录。'}}
+function persist(){
+  try{localStorage.opsTrail=JSON.stringify(saved);return true}
+  catch{
+    const status=$('fgMsg')&&!$('handbook').hidden?$('fgMsg'):$('feedback')
+    status.textContent='无法保存，请导出记录。'
+    return false
+  }
+}
 function trackOf(i){return tracks.findIndex(([,a,b])=>i>=a&&i<b)}
 function numDone(a=0,b=cases.length){return cases.slice(a,b).filter((_,j)=>saved[a+j]?.passed).length}
 function menuDraw(){
   menu.innerHTML='<div class=row><b>实战路线</b><small>'+numDone()+' / '+cases.length+'</small></div><progress max=20 value='+numDone()+'></progress>'
+  menu.insertAdjacentHTML('beforeend',FieldGuide.dailyLink())
   tracks.forEach(([name,a,b],idx)=>{
     const part=document.createElement('details')
     part.open=idx===trackOf(id)
@@ -77,6 +85,10 @@ function openCase(i,remember=true){
   $('caseNumber').textContent='第 '+(i+1)+' 题'
   num.textContent='INC–'+(101+i)+'　·　'+C[2]+'　·　'+C[3];$('title').textContent=C[1];desc.textContent=C[7];support.href=C[16]
   review.innerHTML=panel.innerHTML=coach.textContent=feedback.textContent=''
+  const pin=$('casePin'),key='cases/'+(i+1)
+  pin.dataset.pin=key;pin.textContent=FieldGuide.pinLabel(key)
+  pin.setAttribute('aria-pressed',saved.study?.pins.includes(key)??false)
+  pin.onclick=()=>FieldGuide.flip(key)
   concept(i);menuDraw();render();term.init(i)
 }
 function action(){return stage===0?C[8][step]:[checks[id],...C[12]]}
@@ -88,6 +100,11 @@ function renderMetric(){
  const color=stage===3?'#15775b':'#d45d29'
  metric.innerHTML='<div>'+C[4]+'</div><strong>'+C[stage===3?6:5]+'</strong><svg viewBox="0 0 130 39" role="img" aria-label="时间顺序的模拟采样 '+values.join('，')+'"><title>'+values.join(' → ')+'</title><path d="M3 36L'+pts.join(' L')+' L127 36Z" fill="'+color+'" opacity=".12"/><polyline fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linejoin="round" points="'+pts.join(' ')+'"/><circle cx="127" cy="'+pts.at(-1)[1]+'" r="3" fill="'+color+'"/></svg>'
 }
+function noteMistake(kind){
+  runInfo.mistakes++
+  saved[id].retry=kind
+  persist()
+}
 function calculate(){
  const [q,correct,explain]=prompts[id]
  task.innerHTML='<div class="row"><b>现场判断</b><small>已收集 '+trace.length+' 条证据</small></div><p></p><form id="math"><input aria-label="输入数值" type="number" step="any" required placeholder="填数字"><button class=primary>核对结果</button></form><p id="formula" role=status></p>'
@@ -97,7 +114,7 @@ function calculate(){
    const x=e.currentTarget.querySelector('input')
    if(!Number.isFinite(x.valueAsNumber))return
    if(Math.abs(x.valueAsNumber-correct)>0.000001){
-     runInfo.mistakes++;$('formula').textContent=mode.checked?'结果不对，重新检查统计口径。':'再算一下。'+explain
+     noteMistake('现场判断');$('formula').textContent=mode.checked?'结果不对，重新检查统计口径。':'再算一下。'+explain
      x.select();return
    }
    gatePassed=true;coach.textContent='✓ 计算正确。'+explain;render()
@@ -108,6 +125,7 @@ function afterPass(){
   const previous=entry.streak||0
   const streak=mastered?Math.min(3,previous+1):0
   const record={...runInfo,date:Date.now(),elapsed:Math.round((Date.now()-runInfo.started)/1000),mastered}
+  if(mastered)delete entry.retry
   entry.passed=true;entry.independent=entry.independent||mastered
   entry.streak=streak;entry.history=[...(entry.history||[]),record].slice(-5)
   entry.due=Date.now()+[1,1,3,7][streak]*86400000
@@ -169,7 +187,7 @@ function render(){
 }
 function advance(){if(id===cases.length-1)location.hash='stats';else goCase(id+1,mode.checked)}
 function choose(i,b){
-  if(i!==C[10]){runInfo.mistakes++;feedback.textContent='再想一下。'+C[11][i];b.disabled=true;return}
+  if(i!==C[10]){noteMistake('处置决策');feedback.textContent='再想一下。'+C[11][i];b.disabled=true;return}
   term.repair(()=>{stage=2;hintIndex=0;feedback.textContent='';coach.textContent='已执行变更。用相同口径复测，确认故障是否消失。';render();term.focus()})
 }
 function addEvidence(label,cmd,text,meaning){

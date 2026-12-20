@@ -16,6 +16,8 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-267354"></a>
 </p>
 
+[**On-call handbook**](https://kryiyi-lab.github.io/linux-trail-lab/#handbook) · [36 Linux command examples](docs/commands.md) · [Daily question](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/daily) · [Interview practice](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/interview) · [Bookmarks and review](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/saved)
+
 **It's 02:14. The root filesystem on the orders database host is 98% full. Is the largest log file safe to remove?**
 
 Open [incident 1](https://kryiyi-lab.github.io/linux-trail-lab/?case=1) and run `df -h /` in the simulated terminal. Trace the disk usage to a directory, check which files have been rotated and archived, then verify both free space and successful order writes.
@@ -39,6 +41,17 @@ Start with the guided hints. **查什么** suggests what to inspect, **拆参数
 | [On call](https://kryiyi-lab.github.io/linux-trail-lab/?case=7) | [Bash workshop](https://kryiyi-lab.github.io/linux-trail-lab/#code) | [Capacity planning](https://kryiyi-lab.github.io/linux-trail-lab/#sim) |
 | :---: | :---: | :---: |
 | [![Readiness probe incident](docs/images/on-call.png)](docs/images/on-call.png) | [![Canary release script editor](docs/images/scripts.png)](docs/images/scripts.png) | [![Replica and retry controls](docs/images/capacity.png)](docs/images/capacity.png) |
+
+## On-call handbook
+
+- **Look up a symptom.** Start with [HTTP 502](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/cases/2), compare the proxy log with the listening port and open the matching lab. Each of the 20 runbooks provides commands, output samples and recovery checks.
+- **Try a command.** Search for [awk](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/commands/awk), send the example to the standalone terminal and press Enter to run it. The [GitHub reference](docs/commands.md) includes all 36 examples in Chinese.
+- **Answer a daily question.** [Twenty scenarios](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/daily) rotate by local date. Your first answer is recorded. Retry mistakes separately, including [a Kafka backlog despite spare capacity](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/quiz/13).
+- **Practice interviews.** Give a 60-second answer on [readiness and liveness](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/interview/7) before revealing the reference answer. Flag questions for another attempt.
+
+[![An awk pipeline explained in the command reference](docs/images/handbook.png)](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/commands/awk)
+
+Export the handbook or just [your bookmarks](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/saved) as Markdown. To move progress between browsers, export JSON under [Review](https://kryiyi-lab.github.io/linux-trail-lab/#stats). Importing a backup replaces local course records after confirmation. Back up existing progress first. Keep these files private because they contain commands, sample output, script drafts and answers. Standalone terminal files stay in their original browser.
 
 ## Free practice · Count HTTP responses
 
@@ -104,11 +117,11 @@ Visit <http://127.0.0.1:8000/>. Press `Ctrl+C` to stop the server. If port 8000 
 
 ## Roadmap and contributions
 
-These ideas are open for [discussion](https://github.com/kryiyi-lab/linux-trail-lab/issues).
+Recent work and proposals are open for [discussion](https://github.com/kryiyi-lab/linux-trail-lab/issues).
 
 - [ ] Vary logs and metrics across repeat attempts at the same incident.
 - [ ] Model uneven partition loads to show how aggregate throughput can mask a backlog.
-- [ ] Add local progress backup and restore across devices.
+- [x] Back up and restore progress, bookmarks, review items and script drafts.
 
 A good first contribution is a test for an alternative diagnostic command. See the [contributing guide](CONTRIBUTING.md#english) for file locations, sample data guidelines and test commands.
 

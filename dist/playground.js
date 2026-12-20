@@ -185,7 +185,11 @@ async function newTab(){
     const buffered=tab.startup
     tab.startup=null
     tab.busy=false
-    tab.line.redraw()
+    const card=tab.id===1&&commandFromHash(location.hash)
+    if(card){
+      tab.line.set(card.line)
+      notice('已填入手册示例 · 按 Enter 执行，Ctrl+C 取消')
+    }else tab.line.redraw()
     update()
     for(const key of buffered)input(tab,key)
   }

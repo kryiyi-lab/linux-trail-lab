@@ -24,9 +24,12 @@
 | 自由终端与文件存储 | [playground.js](dist/playground.js) · [sandbox.js](dist/sandbox.js) · [sandbox-worker.js](dist/sandbox-worker.js) · [readline.js](dist/readline.js) · [play-editor.js](dist/play-editor.js) | [playground.mjs](tests/playground.mjs) |
 | 脚本与判题 | [problems.js](dist/problems.js) · [grade.js](dist/grade.js) | [grade.mjs](tests/grade.mjs) |
 | 容量模型 | [simulator.js](dist/simulator.js) | [simulation.mjs](tests/simulation.mjs) |
+| 值班手册与记录迁移 | [handbook.js](dist/handbook.js) · [command-cards.js](dist/command-cards.js) · [field-data.js](dist/field-data.js) · [backup.js](dist/backup.js) | [handbook.mjs](tests/handbook.mjs) |
 | 选题与进度 | [course.js](dist/course.js) · [progress.js](dist/progress.js) | [entry.mjs](tests/entry.mjs) |
 
 新增工单时，先描述业务影响，再提供可核对的日志或指标、候选操作、回退条件与恢复快照。保留已有工单的编号，避免打乱分享链接与本地记录。检查课程分组、题数、提示和复盘能否对应。
+
+修改命令示例后，运行 `node scripts/command-guide.mjs` 同步生成 [GitHub 速查表](docs/commands.md)。保留已有命令 ID 和工单顺序，确保旧链接和收藏仍然有效。
 
 常规测试直接使用仓库中已经打包的依赖。仅当调整终端依赖时，才需在根目录重建浏览器包，并核对[第三方许可](dist/vendor/LICENSE.txt)。
 

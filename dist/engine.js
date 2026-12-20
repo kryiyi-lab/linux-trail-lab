@@ -83,7 +83,8 @@ export class Lab {
     if(id===7)files['/proc/cpuinfo']=files['/proc/cpuinfo']+files['/proc/cpuinfo'].replace(/processor : (\d)/g,(_,n)=>'processor : '+(+n+4))
     this.bash=new Bash({cwd:this.cwd,env:this.env,...(fs?{fs}:{files}),processInfo:{uid:1000,gid:1000},executionLimits:{maxCommandCount:4000,maxLoopIterations:25000,maxFileSystemBytes:8388608,maxOutputSize:1500000,maxSourceBytes:65536,maxCallDepth:25}})
     this.fs=this.bash.fs
-    for(const k of new Set([...extra,'ls','du','stat','gzip','clear','cat','head','tail','grep','egrep','fgrep','awk','sort','uniq','wc','cp','mv','touch','mkdir','bash','sh','sed','cut','sort','rg','nl','find','pwd','date'])){
+    // Keep find native. Wrapping it in defineCommand loses its output scope.
+    for(const k of new Set([...extra,'ls','du','stat','gzip','clear','cat','head','tail','grep','egrep','fgrep','awk','sort','uniq','wc','cp','mv','touch','mkdir','bash','sh','sed','cut','sort','rg','nl','pwd','date'])){
       const base=this.bash.commands.get(k)
       if(k==='du')this.originalDu=base
       if(k==='ls')this.originalLs=base

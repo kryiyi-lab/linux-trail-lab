@@ -1,0 +1,127 @@
+/* The handbook shares the classroom's navigation and landscape. */
+@media(min-width:1011px) and (max-width:1160px){
+ header nav{gap:10px}nav .routes{gap:6px}nav .routes a{padding:6px}
+}
+@media(max-width:570px){header nav .routes a{padding:4px 3px;white-space:nowrap}}
+#menu a.dailyLink{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#fcf0da;color:#944011;padding:10px;border-radius:10px;margin:-8px 0 14px;text-decoration:none}
+.dailyLink span{max-width:62%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-size:13px}
+#menu a.dailyLink:hover{background:#ffe1b9}
+#casePin[aria-pressed=true],#handbook .fg-pin[aria-pressed=true]{color:#95400a;background:#ffecd0}
+.helpbar{flex-wrap:wrap}
+#handbook{color:var(--ink)}
+#handbook a{text-decoration:none}
+#handbook a:focus-visible,#handbook button:focus-visible{outline:3px solid #c75b26;outline-offset:2px}
+#handbook p{color:#495558;line-height:1.78}
+#handbook h2,#handbook h3,.fg-backup h2{margin:0}
+#handbook h2{font-size:26px;line-height:1.4;letter-spacing:-.5px}
+#handbook h3{font-size:17px;margin-top:21px}
+#handbook h4{font-size:16px;margin:0 0 8px}
+#handbook button,.fg-buttons,.fg-related,.fg-head>div{font-size:14px;font-weight:600}
+#handbook .fg-lead{margin:6px 0 18px;font-size:16px}
+.fg-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.fg-bar a,.fg-buttons a,.fg-related a{padding:8px 15px;display:inline-flex;align-items:center;gap:5px;font-weight:600;border-radius:9px}
+.fg-bar a:hover,.fg-entry a:hover,.fg-related a:hover,.fg-buttons a:not(.primary):hover{background:#f5eadc}
+.fg-bar a[aria-current]{color:#fff;background:#233447}
+#fgCount{min-width:1.65em;text-align:center;border-radius:20px;background:#e9e4d9;font-size:12px;color:var(--ink)}
+#fgDownload{margin-left:auto;color:#90411e;border:1px solid #e1d3bf;white-space:nowrap}
+.fg-grid{display:grid;grid-template-columns:288px minmax(0,1fr);gap:20px;align-items:start}
+.fg-nav{position:sticky;top:12px;padding:17px 12px 10px}
+.fg-nav .row{font-size:16px}
+#fgTotal,.fg-sub span,.fg-buttons span,#handbook .note{font-size:13px;color:#667072;font-weight:400}
+.fg-search{display:flex;align-items:center;gap:8px;border-radius:9px;background:#f5f4ef;border:1px solid #deded6;padding:9px 11px;margin:13px 4px}
+.fg-search svg{width:18px;height:18px;fill:none;stroke:#727571;stroke-width:2;flex:none}
+#fgFind{font-size:14px;background:none;border:0;outline:0;width:100%;min-width:0}
+.fg-search:focus-within{outline:2px solid #e47339}
+#fgIndex{max-height:clamp(240px,calc(100dvh - 160px),720px);overflow:auto;position:relative;scrollbar-width:thin;scrollbar-color:#deddd3 transparent;padding:0 3px 10px}
+.fg-group{color:#867560;font-size:12px;font-weight:bold;letter-spacing:.7px;margin:12px 9px 5px}
+#fgIndex a{display:flex;align-items:center;gap:10px;font-size:14px;padding:9px;border-radius:8px}
+#fgIndex a:hover{background:#f7f1e6}
+#fgIndex a[aria-current]{background:#ffe9d7;color:#94370e}
+#fgIndex b{font-weight:550}
+#fgIndex span{margin-left:auto;font:13px ui-monospace,monospace;color:#6c726e}
+#fgIndex.cases a{flex-direction:row-reverse;justify-content:flex-end}
+#fgIndex.cases span{margin:0}
+#fgIndex.commands b{font:600 14px ui-monospace,monospace}
+#fgIndex.commands span{font:13px system-ui;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fgReader,.fg-quiz{padding:24px 30px 28px;overflow-wrap:anywhere}
+.fg-head{margin-bottom:12px;flex-wrap:wrap;gap:5px}
+.fg-head small{font:650 13px system-ui;color:#98431d}
+.fg-head button{font-size:13px!important;padding:6px 10px}
+.fg-head button+button{margin-left:4px}
+.fg-pin,.fg-share,#fgTimer{border:1px solid var(--border);background:#fffefa}
+.fg-intro,.fg-ok{padding:15px 18px;border-radius:11px;margin:17px 0;background:#f6f3e9}
+.fg-intro b{color:#794824}
+#handbook .fg-intro p,#handbook .fg-ok p{margin:3px 0 0}
+.fg-ok{background:#eaf6ef;color:#1d624f}
+#handbook .fg-ok h3{margin-top:0}
+.fg-sub{gap:6px;flex-wrap:wrap;margin:16px 0 9px}
+#handbook .fg-sub h3{margin:0}
+.fg-steps{counter-reset:steps;list-style:none;margin:0;padding:0}
+.fg-steps li{position:relative;padding:7px 0 16px 39px;counter-increment:steps}
+.fg-steps li:before{content:counter(steps);position:absolute;left:0;top:6px;font:700 14px/28px monospace;width:28px;border-radius:50%;text-align:center;background:#ffe3c8;color:#8c3915}
+.fg-steps li:not(:last-child):after{content:"";position:absolute;left:13px;top:42px;bottom:2px;width:2px;background:#f6dfc6}
+#handbook details{margin:6px 0 0}
+#handbook summary{font-size:14px;color:#9c461e}
+.fg-code,.fg-monitor{display:flex;align-items:center;gap:8px;background:#1e2c3d;color:#e1f0f7;border-radius:10px;margin:9px 0 8px;padding:11px 14px}
+.fg-code code,.fg-monitor,#handbook details pre{font:14px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:inherit;background:none}
+.fg-code code{flex:1;color:#f8f4df;min-width:0;user-select:all}
+.fg-code code:before{content:'$ ';color:#87dfbf;user-select:none}
+.fg-code .fg-copy{color:#cae4ef;background:#33465b;flex:none;padding:5px 9px;font-size:12px!important}
+.fg-code .fg-copy:hover{background:#48617b}
+#handbook details pre{background:#efeee7;padding:12px;border-radius:8px;max-height:260px;overflow:auto}
+.fg-buttons,.fg-related{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:18px 0}
+.fg-buttons a:not(.primary),.fg-entry a,.fg-entry button,.fg-shelf section>a,.fg-foot a,.fg-backup a{color:#98441e}
+.fg-related a{background:#f4f0e6}
+#handbook .fg-monitor{display:block;padding:17px 20px;margin:18px 0;color:#a9ead5;background:#1e2c3d}
+.fg-quiz{max-width:820px;margin:auto}
+#fgStreak{color:#227051;font-size:14px}
+.fg-choices{display:grid;gap:10px;margin:17px 0}
+#handbook .fg-choices button{background:#fffefa;padding:13px;display:flex;align-items:center;gap:11px;border:1px solid #dfdfd7;text-align:left;font-size:15px;font-weight:500}
+#handbook .fg-choices button:not(:disabled):hover{background:#fff2e6;border-color:#eb9953}
+#handbook .fg-choices button:disabled{opacity:1;cursor:default}
+#handbook .fg-choices .correct{background:#e7f5ec;color:#16563c;border-color:#89be9c}
+#handbook .fg-choices .wrong{background:#fff0e9;color:#9f3723;border-color:#e69a7c}
+.fg-choices b{font:600 14px monospace}
+.fg-shelf{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.fg-shelf section>p{margin:13px 0}
+.fg-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 0;border-bottom:1px solid #e9e5de}
+.fg-entry button,.fg-entry>a:last-child{flex:none}
+.fg-entry small{font:13px system-ui;color:#746d64}
+#fgExportPins{margin-top:15px}
+.fg-foot{text-align:center;padding-top:12px}
+#fgMsg:not(:empty){position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#203244;color:white;padding:10px 20px;border-radius:10px;z-index:10;min-width:max-content}
+.fg-backup{display:flex;align-items:center;justify-content:space-between;gap:5px 15px;flex-wrap:wrap;margin:18px 0}
+.fg-backup p.note{width:100%}
+@media(max-width:900px){
+ .fg-grid{grid-template-columns:220px minmax(0,1fr);gap:12px}
+ .fg-bar a{padding:8px 10px;font-size:14px}
+ #fgReader,.fg-quiz{padding:16px}
+ #fgIndex.commands b{font-size:13px}
+}
+@media(max-width:760px){
+ .fg-grid,.fg-shelf{display:flex;flex-direction:column}
+ .fg-grid>*,.fg-shelf>*{width:100%}
+ .fg-grid .fg-nav{position:static;order:0;padding:10px 12px}
+ .fg-nav .row{display:none}
+ .fg-search{margin:0 0 8px}
+ #fgFind{font-size:16px}
+ #fgIndex{max-height:135px;display:flex;flex-wrap:wrap;gap:6px;padding-bottom:3px}
+ #fgIndex .fg-group,#fgIndex.cases span,#fgIndex.interview span{display:none}
+ #fgIndex a{padding:5px 8px;font-size:13px;background:#f4f2eb}
+ #fgIndex.commands a{width:100%;padding:5px 9px}
+ #fgIndex.commands span{white-space:normal}
+ #handbook h2{font-size:21px}
+ .fg-steps li{padding-left:0}
+ .fg-steps li:before{top:9px;font:600 13px/21px monospace;width:21px}
+ .fg-steps li:after{display:none}
+ .fg-steps h4{padding-left:26px}
+ .fg-bar{gap:4px;margin-bottom:12px}
+ .fg-bar a,#fgDownload{font-size:13px!important;padding:7px 8px}
+ .fg-head button{font-size:12px!important;padding:5px}
+ .fg-code{padding:10px;flex-wrap:wrap}
+ .fg-code code{font-size:13px}
+ .fg-buttons a,.fg-buttons button{padding:8px 9px}
+ .fg-intro,.fg-ok{padding:12px}
+ .fg-backup .fg-buttons{margin:4px 0}
+ .fg-entry{font-size:14px}
+}
