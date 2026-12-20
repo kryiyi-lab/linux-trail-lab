@@ -70,7 +70,7 @@ const FieldGuide=(()=>{
         window.getSelection().removeAllRanges()
         window.getSelection().addRange(range)
         message('已选中文本，请手动复制')
-      }else window.prompt('复制下方链接',text)
+      }else window.prompt(language.t('复制下方链接'),text)
     }
   }
   function allItems(tab){
@@ -318,10 +318,10 @@ const FieldGuide=(()=>{
         lines.push('### 处置与验收',c[13],'    '+c[12][0])
       }
       const link=new URL(location.href)
-      link.search='';link.hash=url(key)
+      link.search=language.locale==='en'?'?lang=en':'';link.hash=url(key)
       lines.push('[在线练习]('+link.href+')')
     }
-    textFile('Linux值班手册.md',lines.join('\n\n'))
+    textFile(language.t('Linux值班手册.md'),lines.map(language.t).join('\n\n'))
   }
   function render(){
     stop()
@@ -347,7 +347,7 @@ const FieldGuide=(()=>{
     if(b.dataset.pin)flip(b.dataset.pin)
     if(b.dataset.link){
       const link=new URL(location.href)
-      link.search='';link.hash=url(b.dataset.link);copy(link.href)
+      link.search=language.locale==='en'?'?lang=en':'';link.hash=url(b.dataset.link);copy(link.href)
     }
     if(b.classList.contains('fg-copy')){
       const code=b.previousElementSibling
@@ -355,7 +355,7 @@ const FieldGuide=(()=>{
     }
     if(b.dataset.lab!==undefined){
       const n=Number(b.dataset.lab),exam=!!b.dataset.exam
-      if((trace.length||stage)&&stage!==3&&!confirm('将切换到新的练习，当前未完成的取证会重置。继续吗？'))return
+      if((trace.length||stage)&&stage!==3&&!confirm(language.t('将切换到新的练习，当前未完成的取证会重置。继续吗？')))return
       goCase(n,exam)
     }
     if(b.closest('#fgIndex')&&b.hash===location.hash){

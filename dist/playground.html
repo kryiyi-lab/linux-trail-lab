@@ -8,6 +8,8 @@
 <link rel="icon" href="terminal-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/xterm.css">
 <link rel="stylesheet" href="playground.css">
+<link rel="stylesheet" href="language.css">
+<script src="english.js"></script><script src="language.js"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -29,7 +31,7 @@
     <button id="historyBtn" title="命令历史 · Ctrl+R" aria-label="命令历史"><svg><use href="#clock"/></svg></button>
     <button id="fullscreen" title="全屏" aria-label="切换全屏"><svg><use href="#expand"/></svg></button>
     <button id="settings" title="终端设置" aria-label="终端设置"><svg><use href="#gear"/></svg></button>
-  </nav>
+  <button type="button" id="switchLanguage" translate="no" title="Switch to English" lang="en">EN</button></nav>
 </header>
 <main id="workspace" aria-label="自由终端">
   <div id="panes"></div>

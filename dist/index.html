@@ -10,10 +10,12 @@
 @media(max-width:760px){#mobile{display:block}#banner{padding:16px}h1{font-size:23px}nav a,nav button{font-size:12px;padding:4px}#title{font-size:19px}#metric{min-width:86px;font-size:12px}#terminal form span{font-size:11px}#terminal form button{padding:4px}#steps{font-size:12px}#screen{height:170px}}
 </style>
 <link rel="stylesheet" href="terminal.css"><link rel="stylesheet" href="practice.css"><link rel="stylesheet" href="play-link.css"><link rel="stylesheet" href="handbook.css">
+<link rel="stylesheet" href="language.css">
+<script src="english.js"></script><script src="language.js"></script>
 <header><nav><b class=logo><i>&gt;_</i>Linux 小径</b>
 <div class=routes><a href="#lab" id=navLab>值班实战</a><a href="#code" id=navCode>脚本工坊</a><a id=navSim href="#sim">容量推演</a><a href="#handbook" id=navHandbook>值班手册</a><a href="#stats" id=navStats>能力复盘</a></div>
 <a class="playLink" href="playground.html" target="_blank" rel="noopener" title="在新标签页打开自由终端"><span aria-hidden="true">&gt;_</span> 自由终端 ↗</a>
-<a class="introLink" href="basic.html">基础课</a><button onclick="records()" class=notebook>交接本</button></nav></header>
+<a class="introLink" href="basic.html">基础课</a><button onclick="records()" class=notebook>交接本</button><button type="button" id="switchLanguage" translate="no" title="Switch to English" lang="en">EN</button></nav></header>
 <main>
 <div id=banner><canvas id=art height=84></canvas><small id=badge>ON CALL　 /　 生产实战</small><h1 id=pageTitle>运维开发与 Web 安全</h1><p id=lead>20 张工单，从告警排查到恢复验收。</p></div>
 <div id=lab>

@@ -7,7 +7,8 @@
 <p align="center">
   <a href="https://kryiyi-lab.github.io/linux-trail-lab/"><img src="docs/images/open-zh.svg" width="184" alt="在线体验"></a><br>
   <a href="https://kryiyi-lab.github.io/linux-trail-lab/"><strong>https://kryiyi-lab.github.io/linux-trail-lab/</strong></a><br>
-  <a href="https://kryiyi-lab.github.io/linux-trail-lab/playground.html"><strong>直接打开自由终端 ↗</strong></a>　·　无需注册或安装
+  <a href="https://kryiyi-lab.github.io/linux-trail-lab/playground.html"><strong>直接打开自由终端 ↗</strong></a>　·　无需注册或安装<br>
+  <a href="https://kryiyi-lab.github.io/linux-trail-lab/?lang=en">Open in English ↗</a>　·　点击页面顶部的 <strong>EN / 中文</strong> 即可切换语言，浏览器会记住你的选择。
 </p>
 
 <p align="center">

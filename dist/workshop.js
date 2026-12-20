@@ -26,16 +26,22 @@ function workshop(i=0){
  <div class="row endtools"><button onclick="newDraft()">从头练习</button><button onclick="goCase(${c.ids[0]})">关联工单 · ${cases[c.ids[0]][0]}</button></div>
  </section></div>`
  $('code').querySelectorAll('.examples pre').forEach((p,n)=>p.textContent=c.tests[0][n+1])
- $('sourceCode').value=entry.draft??c.starter
+ $('sourceCode').value=entry.draft??language.t(c.starter)
  $('sourceCode').oninput=()=>{stopGrade();entry.draft=$('sourceCode').value;$('outcome').textContent='已修改，重新提交后更新测试结果。';persist()}
  $('exampleSolution').querySelector('pre').textContent=c.solution
  $('exampleSolution').ontoggle=e=>{if(e.currentTarget.open){entry.help=true;persist()}}
  if(entry.passed)$('outcome').textContent='此前已通过全部测试。'+c.transfer
 }
+window.addEventListener('trail-language',()=>{
+ const editor=$('sourceCode')
+ if(!editor||saved.code?.[challengeId]?.draft!=null)return
+ const starter=challenges[challengeId].starter
+ if(editor.value===starter||editor.value===language.english(starter))editor.value=language.t(starter)
+})
 function downloadScript(){textFile('practice-'+(challengeId+1)+'.sh','#!/usr/bin/env bash\n'+$('sourceCode').value+'\n')}
 function newDraft(){
  let e=saved.code[challengeId]
- if(e.draft&&e.draft!==challenges[challengeId].starter&&!confirm('会覆盖当前代码草稿。需要保留时请先点「保存 .sh」。确定从头练习吗？'))return
+ if(e.draft&&e.draft!==challenges[challengeId].starter&&!confirm(language.t('会覆盖当前代码草稿。需要保留时请先点「保存 .sh」。确定从头练习吗？')))return
  delete e.draft;e.help=false;persist();workshop(challengeId)
 }
 function runCode(sample){
@@ -57,7 +63,14 @@ function runCode(sample){
     let row=document.createElement('details');row.className='testrow '+(r.ok?'yes':'no');row.open=!r.ok
     row.innerHTML='<summary></summary><pre></pre>';row.firstChild.textContent=(r.ok?'✓ ':'× ')+r.label
     let [,input,expected]=c.tests[n]
-    row.lastChild.textContent=['输入',input.length>160?input.slice(0,130)+'… 共 '+input.trim().split('\n').length+' 行':input||'（空）','期望',expected||'（空）','实际',r.actual||'（空）','退出码 '+r.exit,r.stderr].join('\n')
+    const output=document.createElement('span')
+    output.translate=false
+    output.textContent=r.actual||''
+    const error=document.createElement('span')
+    error.translate=false;error.textContent=r.stderr||''
+    const sample=input.length>160?input.slice(0,130)+'… 共 '+input.trim().split('\n').length+' 行':input||'（空）'
+    row.lastChild.append(['输入',sample,'期望',expected||'（空）','实际',''].join('\n'),
+      r.actual?output:'（空）','\n退出码 '+r.exit+'\n',error)
     area.append(row)
   })
   if(!sample){
@@ -78,5 +91,5 @@ function runCode(sample){
 function pythonKit(){
  const snippets=challenges.map((c,i)=>'# '+(i+1)+' '+c.name+'\n# '+c.brief+'\ndef solve_'+(i+1)+'(data: str) -> str:\n    # 返回不带末尾换行的字符串，多行用 \\n 分隔。\n    raise NotImplementedError\n').join('\n')
  const suite=challenges.map((c,i)=>'    def test_task_'+(i+1)+'(self):\n        for name, data, expected in '+JSON.stringify(c.tests)+':\n            with self.subTest(case=name):\n                self.assertEqual(solve_'+(i+1)+'(data), expected)\n').join('\n')
- textFile('practice.py','# Linux 小径 · 运维开发编程作业\n# 用 Python 3 实现四个函数，再运行 python3 practice.py。初始未实现，测试会报错。\nimport unittest\n\n'+snippets+'\nclass Practice(unittest.TestCase):\n'+suite+'\nif __name__ == "__main__":\n    unittest.main(verbosity=2)\n')
+ textFile('practice.py',language.t('# Linux 小径 · 运维开发编程作业\n# 用 Python 3 实现四个函数，再运行 python3 practice.py。初始未实现，测试会报错。\nimport unittest\n\n'+snippets+'\nclass Practice(unittest.TestCase):\n'+suite+'\nif __name__ == "__main__":\n    unittest.main(verbosity=2)\n'))
 }

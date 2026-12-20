@@ -116,7 +116,7 @@ function createTerminal(onResult,onError){
         let heading=false
         items.forEach((s,j)=>{
           let meaning=isBook?meanings[i][j]:''
-          if(!(s+meaning+t).toLowerCase().includes(query.value.toLowerCase()))return
+          if(!(s+meaning+t+language.english(meaning)+language.english(t)).toLowerCase().includes(query.value.toLowerCase()))return
           if(!heading){heading=true;let h=document.createElement('h4');h.textContent=t;list.append(h)}
           let b=document.createElement('button');b.innerHTML='<code></code><span></span>';b.firstChild.textContent=s;b.lastChild.textContent=meaning
           b.onclick=()=>{dialog.close();fill(s)};list.append(b)
@@ -175,7 +175,7 @@ function createTerminal(onResult,onError){
         wasFixed=true;append('✓ 变更已执行，请检查服务和指标。','welcome');state('待验收','ok');afterFix?.();afterFix=null
       }else{
         if(d.clear)log.replaceChildren()
-        if(d.stdout)append(d.stdout)
+        if(d.stdout)append(d.stdout,/^(help|man)(\s+[\w-]+)?$/.test(last)?'manualText':'')
         if(d.stderr)append(d.stderr,'err')
         if(d.typo)append('你想输入的是 '+d.typo+' 吗？','info')
         cwd=d.cwd;prompt()
@@ -219,7 +219,7 @@ function createTerminal(onResult,onError){
       e.preventDefault()
       if(e.key==='l')clean()
       if(e.key==='r')manual(false)
-      if(e.key==='c'){if(busy)restart('操作已中止');else{append(ps.textContent+' '+line.value+'^C','info');fill('')}}
+      if(e.key==='c'){if(busy)restart('操作已中止');else{append(ps.textContent+' '+line.value+'^C','cmd');fill('')}}
       if(e.key==='u')fill(line.value.slice(line.selectionStart))
       if(['a','e'].includes(e.key)){const p=e.key==='a'?0:line.value.length;line.setSelectionRange(p,p)}
     }else if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!busy)el('shell').requestSubmit()}

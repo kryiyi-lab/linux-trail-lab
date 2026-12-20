@@ -114,6 +114,7 @@ function streak(days,day){
 }
 function studyMatch(words,query){
   const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[·，、。/\\]/g,' ')
-  const haystack=normalize(words.join(' '))
+  const both=typeof language==='undefined'?words:words.concat(words.map(language.english))
+  const haystack=normalize(both.join(' '))
   return normalize(query).trim().split(/\s+/).every(term=>haystack.includes(term))
 }

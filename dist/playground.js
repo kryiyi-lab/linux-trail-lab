@@ -33,7 +33,7 @@ function update(){
   $('pwd').title=line.cwd
   $('workspace').classList.toggle('active',used)
   current.label.textContent='Ubuntu'+(current.id>1?' '+current.id:'')+' · '+shortPath(line.cwd).split('/').at(-1).replace(/^$/,'/')
-  current.label.title='会话 '+current.id+' · '+line.cwd
+  current.label.title=language.t('会话 ')+current.id+' · '+line.cwd
   current.node.querySelector('.remove').setAttribute('aria-label','关闭会话 '+current.id)
 }
 
@@ -94,6 +94,7 @@ const color=(n,text)=>esc+n+'m'+text+end
 // The same backpack penguin as the course banner, drawn with terminal cells.
 const sprite=['    kkkkk   ','   kggkkkk  ','  kkkkkkkkk ','  kkkwwkkwwk','  kkwkwkwkwk','  kkwwwwoook',' kkkwwwoooow','kbkkkwwwwwwk','kakkkkwwwwwk','kakkkkwwwwwk','kbkkkwwwwwwk',' kkkkwwwwwkk','  kkkkkkkkk ','  oooo oooo ']
 function welcome(t){
+  const print=text=>t.writeln(language.t(text))
   const big=t.cols>=80&&t.rows>=22
   const orange=prefs.theme==='paper'?'38;2;175;61;12':'38;2;255;147;90'
   const labels=['OS','Kernel','Shell','CPU','Memory','Disk','Home']
@@ -102,19 +103,31 @@ function welcome(t){
   const info=['',name,color(90,'─'.repeat(19)),...labels.map((l,i)=>color(orange,l.padEnd(9))+values[i]),'',[41,43,42,46,44,45,47,100].map(n=>color(n,'   ')).join('')]
   if(big){
     const ink={k:'48;2;59;71;95',g:'48;2;113;126;150',w:'48;2;255;245;220',o:'48;2;255;174;51',b:'48;2;192;72;37',a:'48;2;255;119;58'}
-    sprite.forEach((s,i)=>t.writeln('  '+[...s].map(x=>ink[x]?color(ink[x],'  '):'  ').join('')+'    '+(info[i]||'')))
+    sprite.forEach((s,i)=>print('  '+[...s].map(x=>ink[x]?color(ink[x],'  '):'  ').join('')+'    '+(info[i]||'')))
   }else{
-    t.writeln(name)
-    t.writeln(color(orange,'Ubuntu 24.04 LTS')+' · WSL2 模拟')
-    if(t.rows>14)t.writeln(info.at(-1))
+    print(name)
+    print(color(orange,'Ubuntu 24.04 LTS')+' · WSL2 模拟')
+    if(t.rows>14)print(info.at(-1))
   }
-  t.writeln('')
+  print('')
   if(t.cols>=66){
-    t.writeln(color(36,'  Tab')+'  补全命令    '+color(36,'Ctrl+R')+'  历史搜索    '+color(36,'Ctrl+L')+'  清屏    '+color(36,'F1')+'  命令手册')
-    t.writeln(color(90,'  试试 ')+color(33,'ls -la')+color(90,' 或 ')+color(33,'bash ~/scripts/status.sh')+color(90,'，家目录仅保存在当前浏览器。'))
-  }else t.writeln(color(36,'Tab 补全 · 输入 help 查看命令'))
-  t.writeln('')
+    print(color(36,'  Tab')+'  补全命令    '+color(36,'Ctrl+R')+'  历史搜索    '+color(36,'Ctrl+L')+'  清屏    '+color(36,'F1')+'  命令手册')
+    print(color(90,'  试试 ')+color(33,'ls -la')+color(90,' 或 ')+color(33,'bash ~/scripts/status.sh')+color(90,'，家目录仅保存在当前浏览器。'))
+  }else print(color(36,'Tab 补全 · 输入 help 查看命令'))
+  print('')
 }
+// Refresh only the initial greeting. Preserve scrollback once a command has run.
+window.addEventListener('trail-language',()=>{
+  if(current)update()
+  for(const tab of sessions){
+    if(!tab.greeting||tab.used||tab.busy)continue
+    tab.term.write(esc+'2J'+esc+'H'+esc+'3J')
+    tab.line.row=0
+    welcome(tab.term)
+    tab.line.redraw()
+  }
+  focus()
+})
 function fit(tab){
   const size=tab.fit.proposeDimensions()
   if(!size||size.cols<2||size.rows<1)return
@@ -179,8 +192,8 @@ async function newTab(){
   try{
     handbook=(await request(tab,'init')).handbook
     if(tab.closed)return
-    if(sessions.length===1)welcome(term)
-  }catch(e){if(!tab.closed)term.writeln(color(31,clean(e.message)))}
+    if(sessions.length===1){tab.greeting=true;welcome(term)}
+  }catch(e){if(!tab.closed)term.writeln(color(31,language.t(clean(e.message))))}
   if(!tab.closed){
     const buffered=tab.startup
     tab.startup=null
@@ -213,7 +226,7 @@ function output(term,text,code){
 async function submit(tab){
   const {term,line}=tab
   const raw=line.finish(),cmd=raw.trim()
-  if(!cmd){line.redraw();return}
+  if(!cmd){tab.greeting=false;line.redraw();return}
   if(cmd==='exit'){closeTab(tab);return}
   tab.busy=true
   tab.used=true
@@ -229,11 +242,11 @@ async function submit(tab){
       const r=await request(tab,'run',{line:raw,history:line.history})
       line.cwd=r.cwd
       if(r.clear)term.write(esc+'2J'+esc+'H'+esc+'3J')
-      output(term,r.stdout)
+      output(term,/^(help|man)(\s+[\w-]+)?$/.test(cmd)?language.t(r.stdout):r.stdout)
       output(term,r.stderr,31)
-      if(r.typo)term.writeln(color(33,'是否想输入 '+r.typo+'？'))
+      if(r.typo)term.writeln(color(33,language.t('是否想输入 '+r.typo+'？')))
     }
-  }catch(e){term.writeln(color(31,clean(e.message)))}
+  }catch(e){term.writeln(color(31,language.t(clean(e.message))))}
   finally{tab.busy=false;line.redraw();update()}
 }
 
@@ -307,7 +320,7 @@ function input(tab,data){
   }
   dismiss()
   if(data==='\r'){submit(tab);return}
-  if(data==='\x03'){line.finish(true);line.redraw();return}
+  if(data==='\x03'){tab.greeting=false;line.finish(true);line.redraw();return}
   if(data==='\x04'&&!line.text){closeTab(tab);return}
   if(data==='\x12'){library(true);return}
   if(data==='\x1b')return
@@ -342,12 +355,14 @@ function fill(i){
 function refresh(){
   const rows=historyMode?current.line.history.map((cmd,i)=>[cmd,'#'+(i+1)]).reverse():
     Object.entries(handbook).flatMap(([category,cmds])=>cmds.map(cmd=>[cmd,category]))
-  matches=rows.filter(pair=>pair.join(' ').toLowerCase().includes(search.value.toLowerCase()))
+  matches=rows.filter(pair=>(pair.join(' ')+' '+language.english(pair[1])).toLowerCase().includes(search.value.toLowerCase()))
   list.replaceChildren()
   if(!matches.length)list.textContent=historyMode&&!rows.length?'本标签还没有执行过命令。':'无匹配命令'
   matches.forEach(([cmd,group],i)=>{
     const btn=document.createElement('button'),tag=document.createElement('small')
-    tag.textContent=group;btn.append(cmd,tag)
+    const text=document.createElement('span')
+    text.translate=false;text.textContent=cmd
+    tag.textContent=group;btn.append(text,tag)
     btn.onclick=()=>fill(i)
     list.append(btn)
   })

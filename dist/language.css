@@ -1,0 +1,48 @@
+#switchLanguage{display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid #bbb5a8;border-radius:8px;min-width:44px;height:33px;font:650 13px/1 system-ui;padding:0 8px;white-space:nowrap}
+#switchLanguage:focus-visible{outline:3px solid #e98651;outline-offset:2px}
+#tabs~nav #switchLanguage{color:var(--fg);border-color:var(--border)}
+html:lang(en) #banner h1{font-size:clamp(21px,3vw,31px)}
+html:lang(en) #banner :is(h1,p){max-width:70%}
+html:lang(en) #banner small{letter-spacing:.04em}
+html:lang(en) :is(.casebar,.casebar .row,#task .row,.fg-sub,.gradebar,.oral .row,.skill .row,.simtabs,#steps,.fg-entry){flex-wrap:wrap}
+html:lang(en) :is(.headline,.skill,.casebar,.fg-entry,#steps,#fgIndex a,.codingStats button,summary,h2,#knobs .row){overflow-wrap:anywhere}
+html:lang(en) #steps span{white-space:normal;min-width:64px}
+html:lang(en) #fgIndex a{flex-wrap:wrap}
+html:lang(en) #fgIndex.commands span{white-space:normal;text-overflow:clip}
+html:lang(en) :is(#fgIndex,#menu) b{overflow-wrap:anywhere}
+html:lang(en) #menu details button em{flex:none}
+html:lang(en) #menu summary span{white-space:nowrap}
+html:lang(en) .fg-entry>a:last-child{max-width:40%}
+html:lang(en) #metric{max-width:40%}
+html:lang(en) #terminal .bar{flex-wrap:wrap;height:auto}
+@media(max-width:1160px){
+ header nav:has(.routes){flex-wrap:wrap;height:auto;gap:6px;padding:9px 0}
+ header nav:has(.routes) .logo{margin-right:auto}
+ nav .routes{order:5;width:100%;justify-content:space-between;height:40px;gap:0}
+}
+@media(max-width:700px){
+ header nav:not(:has(#manual)){gap:4px;flex-wrap:wrap;height:auto;padding:8px 0}
+ header nav:not(:has(#manual)) b.logo{margin-right:auto}
+ #switchLanguage{min-width:34px;height:29px;padding:0 5px;font-size:12px}
+ header nav:has(.routes) .routes a{font-size:clamp(11px,3vw,13px);padding:3px 2px}
+ html:lang(en) #banner :is(h1,p){max-width:65%}
+ html:lang(en) #banner p{max-width:55%}
+ html:lang(en) #banner{padding:14px}
+ html:lang(en) .headline{flex-wrap:wrap}
+ html:lang(en) #metric{max-width:100%}
+ html:lang(en) #terminal :is(.bar button,#keys button){font-size:12px;white-space:normal}
+ html:lang(en) #steps span{font-size:12px;flex-basis:40%}
+ html:lang(en) #terminal #keys{flex-wrap:wrap}
+ html:lang(en) #terminal .bar b{font-size:12px}
+ html:lang(en) #storage{white-space:normal}
+ html:lang(en) #options label{padding:8px 0}
+ html:lang(en) .fg-buttons{flex-wrap:wrap}
+}
+@media(max-width:450px){
+ header nav:not(:has(#manual)) b.logo{font-size:0;margin-right:auto}
+ html:lang(en) #banner h1{font-size:19px}
+ html:lang(en) #banner p{font-size:13px}
+ html:lang(en) #fgReader .fg-code{display:block}
+ html:lang(en) #fgReader .fg-code button{display:block;margin-top:6px}
+ #tabs~nav{gap:0}
+}

@@ -194,7 +194,10 @@ function addEvidence(label,cmd,text,meaning){
   runInfo.evidence.push({label,cmd:cmd.slice(0,500),text:text.slice(0,850)})
   const d=document.createElement('details')
   d.innerHTML='<summary></summary><pre></pre><p></p>'
-  d.firstChild.textContent='✓ '+label+' · '+cmd;d.children[1].textContent=text.length>950?text.slice(0,900)+'\n… 此处仅列出部分输出':text;d.lastChild.textContent=mode.checked&&stage!==3?'':meaning
+  const command=document.createElement('span')
+  command.translate=false;command.textContent=cmd
+  d.firstChild.append('✓ '+label+' · ',command)
+  d.children[1].textContent=text.length>950?text.slice(0,900)+'\n… 此处仅列出部分输出':text;d.lastChild.textContent=mode.checked&&stage!==3?'':meaning
   panel.prepend(d)
 }
 function onCommand(d,s){

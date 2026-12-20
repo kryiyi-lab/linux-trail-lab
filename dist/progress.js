@@ -5,14 +5,18 @@ function evidenceBlock(parent,i){
   let heading=document.createElement('summary')
   heading.textContent=cases[i][0]+' · '+(last?.mastered?'独立通过':entry.passed?'已演练':'待练习')
   details.append(heading)
-  const para=(text,tag='p')=>{let node=document.createElement(tag);node.textContent=text;details.append(node)}
+  const para=(text,tag='p')=>{let node=document.createElement(tag);node.textContent=text;details.append(node);return node}
   para(cases[i][1])
   if(entry.passed){
     if(last){
       para('上次演练 '+new Date(last.date).toLocaleDateString('zh-CN')+' · 查看示例 '+last.hints+' 次 · 判断失误 '+last.mistakes+' 次')
       for(const e of last.evidence){para(e.label);para('$ '+e.cmd+'\n'+e.text,'pre')}
     }
-    para(cases[i][13]);para(cases[i][14]);para('我的回答　'+(entry.answer||'尚未填写'))
+    para(cases[i][13]);para(cases[i][14]);const answer=para('我的回答　')
+    const value=document.createElement('span')
+    if(entry.answer)value.translate=false
+    value.textContent=entry.answer||'尚未填写'
+    answer.append(value)
   }
   let b=document.createElement('button');b.className='primary';b.textContent=entry.passed?'独立重练':'开始演练';b.onclick=()=>{book.close();goCase(i,entry.passed)}
   details.append(b);parent.append(details)
@@ -37,7 +41,7 @@ function saveNotes(){
  })
  challenges.forEach((c,i)=>{let e=saved.code?.[i];if(e?.passed)rows.push('## 脚本 · '+c.name,c.brief,'    '+e.best.replaceAll('\n','\n    '))})
  drills.forEach((d,i)=>{const p=saved.plans?.[i];if(p)rows.push('## 推演 · '+d.name,d.target,d.knobs.map(([n,,,,,u],k)=>n+' '+p[k]+u).join('，'),d.model(p).map(([n,v,m,u])=>n+' '+v+' / '+m+u).join('，'))})
- textFile('Linux值班演练.md',rows.join('\n\n'))
+ textFile(language.t('Linux值班演练.md'),rows.map(row=>row.startsWith('    ')?row:language.t(row)).join('\n\n'))
 }
 function dashboard(){
  const ids=cases.map((_,i)=>i)
