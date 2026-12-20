@@ -21,6 +21,7 @@
 | 基础工单与取证 | [cases.js](dist/cases.js) · [engine.js](dist/engine.js) | [terminal.mjs](tests/terminal.mjs) |
 | 进阶工单与提示 | [scenarios.js](dist/scenarios.js) · [coach.js](dist/coach.js) · [brief.js](dist/brief.js) | [advanced.mjs](tests/advanced.mjs) |
 | 命令输入与补全 | [terminal.js](dist/terminal.js) · [completion.js](dist/completion.js) | [completion.mjs](tests/completion.mjs) |
+| 自由终端与文件存储 | [playground.js](dist/playground.js) · [sandbox.js](dist/sandbox.js) · [sandbox-worker.js](dist/sandbox-worker.js) · [readline.js](dist/readline.js) · [play-editor.js](dist/play-editor.js) | [playground.mjs](tests/playground.mjs) |
 | 脚本与判题 | [problems.js](dist/problems.js) · [grade.js](dist/grade.js) | [grade.mjs](tests/grade.mjs) |
 | 容量模型 | [simulator.js](dist/simulator.js) | [simulation.mjs](tests/simulation.mjs) |
 | 选题与进度 | [course.js](dist/course.js) · [progress.js](dist/progress.js) | [entry.mjs](tests/entry.mjs) |

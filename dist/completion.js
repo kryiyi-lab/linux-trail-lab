@@ -34,7 +34,7 @@ function shellWord(value,quote) {
   if(quote==='"')return '"'+value.replace(/["\\$`]/g,'\\$&')+'"'
   return value.replace(/[\s\\'"$;&|()<>*?!#`{}[\]]/g,'\\$&')
 }
-export async function suggest(lab, commands, text, at=text.length) {
+export async function suggest(lab, commands, text, at=text.length, flags={}) {
   const {start,end,token,words,redir,opening,subpath,rest}=context(text,at)
   const command=!words.length&&!redir&&!token.includes('/')
   const onlyDirs=subpath||(!redir&&words[0]==='cd')
@@ -58,6 +58,7 @@ export async function suggest(lab, commands, text, at=text.length) {
       if(words.length===1)choices=['images','inspect','logs','ps','stats']
       else if(['inspect','logs','stats'].includes(sub)&&!token.startsWith('-'))choices=['report']
     }
+    if(token.startsWith('-')&&!words.includes('--')&&Object.hasOwn(flags,program))choices=flags[program]
     if(program==='journalctl'&&words.at(-1)==='-u')choices=['dispatch','nginx']
   }
   if(choices){

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="theme-color" content="#11161f">
+<title>自由终端 · Linux 小径</title>
+<link rel="icon" href="terminal-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/xterm.css">
+<link rel="stylesheet" href="playground.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h5M12 7v5l3 2"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M9.7 2h4.6l.6 2.6 2.3 1.3 2.5-.8 2.2 3.8-2 1.9v2.4l2 1.9-2.2 3.8-2.5-.8-2.3 1.3-.6 2.6H9.7l-.6-2.6-2.3-1.3-2.5.8-2.2-3.8 2-1.9v-2.4l-2-1.9 2.2-3.8 2.5.8 2.3-1.3Z"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M2 5h7l3 3h10v11H2z"/></symbol>
+  <symbol id="linux" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#f06532" stroke="none"/><g stroke="white" stroke-width="2"><circle cx="12" cy="12" r="5.7" stroke-dasharray="8 4" stroke-dashoffset="4"/><g fill="white" stroke="#f06532" stroke-width="1.1"><circle cx="5" cy="12" r="2.4"/><circle cx="15.5" cy="18" r="2.4"/><circle cx="15.5" cy="6" r="2.4"/></g></g></symbol>
+</svg>
+<header>
+  <a href="index.html#lab" id="brand" title="返回 Linux 小径课堂" aria-label="返回 Linux 小径课堂"><b>&gt;_</b><span>Linux 小径</span></a>
+  <div id="tabs" aria-label="终端会话"></div>
+  <button id="add" aria-label="新建标签" title="新建标签 · Alt+T"><svg><use href="#plus"/></svg></button>
+  <nav>
+    <button id="manual" title="命令手册 · F1" aria-label="命令手册"><svg><use href="#book"/></svg><span>命令手册</span></button>
+    <button id="historyBtn" title="命令历史 · Ctrl+R" aria-label="命令历史"><svg><use href="#clock"/></svg></button>
+    <button id="fullscreen" title="全屏" aria-label="切换全屏"><svg><use href="#expand"/></svg></button>
+    <button id="settings" title="终端设置" aria-label="终端设置"><svg><use href="#gear"/></svg></button>
+  </nav>
+</header>
+<main id="workspace" aria-label="自由终端">
+  <div id="panes"></div>
+  <div id="candidates" role="listbox" aria-label="补全候选" hidden></div>
+  <div id="toast" role="status" hidden></div>
+</main>
+<div id="keys"><button data-key="Tab">Tab</button><button data-key="Esc">Esc</button><button data-key="Break">Ctrl C</button><button data-key="Clear">Ctrl L</button><button data-key="Up">↑</button><button data-key="Down">↓</button><button data-key="Left">←</button><button data-key="Right">→</button><button data-key="Enter">↵</button></div>
+<footer>
+  <span id="status">初始化中</span><span id="pwd"><svg><use href="#folder"/></svg><span id="directory">~</span></span>
+  <span id="storage" title="仅自动保存本浏览器中的 /home/student">载入文件…</span><span class="optional">UTF-8</span><span id="size" class="optional"></span><span>WSL2 模拟</span>
+</footer>
+<dialog id="library">
+  <div class="row"><h2 id="libTitle">命令手册</h2><button class="close" aria-label="关闭"><svg><use href="#cross"/></svg></button></div>
+  <input id="search" type="search" placeholder="搜索命令或分类" aria-label="搜索" autocomplete="off">
+  <div id="list"></div>
+  <p>↑ ↓ 选择　Enter 填入命令　Esc 返回终端</p>
+</dialog>
+<dialog id="options">
+  <div class="row"><h2>终端设置</h2><button class="close" aria-label="关闭"><svg><use href="#cross"/></svg></button></div>
+  <label>配色方案<select id="theme"><option value="night">山夜 · 深蓝</option><option value="aubergine">Ubuntu · 茄紫</option><option value="paper">晴昼 · 浅色</option></select></label>
+  <label>字体大小 <span><input type="range" min="12" max="24" step="1" id="font"><output id="pixels"></output></span></label>
+  <label>光标样式<select id="cursor"><option value="block">方块</option><option value="bar">竖线</option><option value="underline">下划线</option></select></label>
+  <label>山景背景<input type="checkbox" id="scenery"></label>
+  <p>命令在浏览器中运行。主机、服务、网络和系统指标为模拟数据。请勿输入真实凭据。</p>
+  <p>各标签共享虚拟文件，目录与变量独立。刷新只保留家目录文件和外观设置。切换浏览器或清除站点数据会丢失文件。</p>
+  <div class="row"><button class="danger" id="reset">重置练习环境</button><button class="primary close">完成</button></div>
+</dialog>
+<dialog id="confirmReset">
+  <h2>重置自由终端？</h2>
+  <p>所有自由终端标签的文件与命令记录都会清空，示例文件会恢复。此操作无法撤销，不影响课程进度。</p>
+  <div class="row"><button class="close" autofocus>取消</button><button class="danger" id="resetNow">确认重置</button></div>
+</dialog>
+<dialog id="editor" aria-label="文件编辑器">
+  <div class="row"><strong id="editorName"></strong><code id="filename"></code><button id="write">保存</button><button id="quit">退出</button></div>
+  <textarea id="content" spellcheck="false" autocorrect="off" autocapitalize="off" aria-label="文件内容"></textarea>
+  <div id="editInfo" role="status"></div>
+  <input id="colon" aria-label="Vim 命令" hidden autocomplete="off">
+  <div id="discard" hidden>文件有未保存的修改。 <button id="stay">继续编辑</button><button id="drop" class="danger">放弃修改</button></div>
+</dialog>
+<script type="module" src="playground.js"></script>
+</body>
+</html>

@@ -46,9 +46,9 @@ function generate(recovered){
   return rows.join('\n')+'\n'
 }
 export class Lab {
-  constructor(id){
+  constructor(id,{fs,host}={}){
     this.mission=globalThis.productionLabs[id-6]
-    this.id=id;this.basic=id<0;this.user=this.basic?'student':'ops';this.host=this.mission?.host||units[id]||'linux'
+    this.id=id;this.basic=id<0;this.user=this.basic?'student':'ops';this.host=host||this.mission?.host||units[id]||'linux'
     this.home='/home/'+this.user;this.cwd=id===-4?this.home+'/Documents':this.home
     this.fixed=false;this.history=[];this.code=0
     const h=this.home, u=this.user
@@ -81,11 +81,12 @@ export class Lab {
     const incident=['disk warning: / 98%','nginx error: upstream connection refused','dispatch error: permission denied','report error: exited 137','pg_dump error: connection failed','release warning: v2 errors'][id]
     if(incident) files['/var/log/syslog']+='May 10  '+this.host+' '+incident+'\n'
     if(id===7)files['/proc/cpuinfo']=files['/proc/cpuinfo']+files['/proc/cpuinfo'].replace(/processor : (\d)/g,(_,n)=>'processor : '+(+n+4))
-    this.bash=new Bash({cwd:this.cwd,env:this.env,files,processInfo:{uid:1000,gid:1000},executionLimits:{maxCommandCount:4000,maxLoopIterations:25000,maxFileSystemBytes:8388608,maxOutputSize:1500000,maxSourceBytes:65536,maxCallDepth:25}})
+    this.bash=new Bash({cwd:this.cwd,env:this.env,...(fs?{fs}:{files}),processInfo:{uid:1000,gid:1000},executionLimits:{maxCommandCount:4000,maxLoopIterations:25000,maxFileSystemBytes:8388608,maxOutputSize:1500000,maxSourceBytes:65536,maxCallDepth:25}})
     this.fs=this.bash.fs
     for(const k of new Set([...extra,'ls','du','stat','gzip','clear','cat','head','tail','grep','egrep','fgrep','awk','sort','uniq','wc','cp','mv','touch','mkdir','bash','sh','sed','cut','sort','rg','nl','find','pwd','date'])){
       const base=this.bash.commands.get(k)
       if(k==='du')this.originalDu=base
+      if(k==='ls')this.originalLs=base
       this.bash.registerCommand(defineCommand(k,async(args,ctx)=>{
         let r=await this.command(k,args,ctx)
         if(r==null&&base)r=await base.execute(k==='tail'?args.filter(x=>x!=='-f'&&x!=='-F'):args,ctx)
@@ -359,4 +360,4 @@ export class Lab {
     return result.flatMap((x,i)=>x?[i]:[])
   }
 }
-export {examples,recipes}
+export {examples,recipes,available}

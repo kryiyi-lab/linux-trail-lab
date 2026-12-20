@@ -10,6 +10,8 @@
     "build:vendor": "node scripts/vendor.mjs"
   },
   "devDependencies": {
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
     "buffer": "6.0.3",
     "esbuild": "0.28.2",
     "fflate": "0.8.4",

@@ -7,7 +7,8 @@
 <p align="center">
   <a href="https://kryiyi-lab.github.io/linux-trail-lab/"><img src="docs/images/open-en.svg" width="184" alt="Open the lab"></a><br>
   <a href="https://kryiyi-lab.github.io/linux-trail-lab/"><strong>https://kryiyi-lab.github.io/linux-trail-lab/</strong></a><br>
-  The exercises are in Simplified Chinese. No login or installation required.
+  <a href="https://kryiyi-lab.github.io/linux-trail-lab/playground.html"><strong>Open the standalone terminal ↗</strong></a> · No login or installation required.<br>
+  The interface and exercises are in Simplified Chinese.
 </p>
 
 <p align="center">
@@ -25,7 +26,8 @@ Open [incident 1](https://kryiyi-lab.github.io/linux-trail-lab/?case=1) and run 
 
 | Track | Practice | Question to investigate |
 | --- | --- | --- |
-| Linux fundamentals | [12 lessons and a sandbox](https://kryiyi-lab.github.io/linux-trail-lab/basic.html) | How do you select matching lines from a file? |
+| Linux fundamentals | [12 lessons](https://kryiyi-lab.github.io/linux-trail-lab/basic.html) | How do you select matching lines from a file? |
+| Free practice | [Standalone terminal](https://kryiyi-lab.github.io/linux-trail-lab/playground.html) | How can a pipeline count requests by HTTP status code? |
 | On-call engineering | [20 simulated incidents](https://kryiyi-lab.github.io/linux-trail-lab/#lab) | Nginx returns 502. Is the upstream listening on the expected port? |
 | Bash automation | [4 challenges, 20 tests](https://kryiyi-lab.github.io/linux-trail-lab/#code) | Should a rollout proceed if the new version has received no requests? |
 | Capacity planning | [3 interactive models](https://kryiyi-lab.github.io/linux-trail-lab/#sim) | Why can adding application replicas leave payments overloaded? |
@@ -37,6 +39,22 @@ Start with the guided hints. **查什么** suggests what to inspect, **拆参数
 | [On call](https://kryiyi-lab.github.io/linux-trail-lab/?case=7) | [Bash workshop](https://kryiyi-lab.github.io/linux-trail-lab/#code) | [Capacity planning](https://kryiyi-lab.github.io/linux-trail-lab/#sim) |
 | :---: | :---: | :---: |
 | [![Readiness probe incident](docs/images/on-call.png)](docs/images/on-call.png) | [![Canary release script editor](docs/images/scripts.png)](docs/images/scripts.png) | [![Replica and retry controls](docs/images/capacity.png)](docs/images/capacity.png) |
+
+## Free practice · Count HTTP responses
+
+[Open the terminal](https://kryiyi-lab.github.io/linux-trail-lab/playground.html) and count how many of the five sample requests returned 503. Run the script to check your answer, then open it in Nano.
+
+```bash
+cat ~/projects/access.log
+bash ~/scripts/status.sh
+nano ~/scripts/status.sh
+```
+
+Try grouping by request path instead. Save with `Ctrl+O`, exit with `Ctrl+X`, then click `+` to run the script in another tab. Tabs share files and keep separate working directories, variables and histories. Press `Tab` to complete commands, paths and common flags. Press it again to see matches. Use `Ctrl+R` to search history.
+
+[![Standalone terminal greeting with simulated Ubuntu system information and shortcuts](docs/images/playground.png)](https://kryiyi-lab.github.io/linux-trail-lab/playground.html)
+
+The browser simulates Ubuntu 24.04 on WSL2, with a subset of Bash and basic Nano and Vim editing. Services and networking use sample data. The terminal has no access to your computer’s files. When browser storage is available, only files under `/home/student` and appearance settings survive a reload. Clearing site data removes your files. The reset control in settings restores the sample files without affecting course progress.
 
 ## Six pods are running. Why can only two take orders?
 

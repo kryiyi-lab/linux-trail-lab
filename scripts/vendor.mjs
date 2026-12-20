@@ -2,7 +2,7 @@ import { build } from 'esbuild'
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 const out = 'dist/vendor/'
-const modules = ['just-bash','base64-js','ieee754','buffer','sprintf-js','fflate','diff','turndown']
+const modules = ['just-bash','base64-js','ieee754','buffer','sprintf-js','fflate','diff','turndown','@xterm/xterm','@xterm/addon-fit']
 const notices = await Promise.all(modules.map(async name => {
   const dir = resolve('node_modules',name)
   const meta = JSON.parse(await readFile(resolve(dir,'package.json'),'utf8'))
@@ -16,3 +16,9 @@ await build({
   format:'esm',platform:'browser',minify:true,outfile:out+'just-bash.js'
 })
 await writeFile(out+'LICENSE.txt',notices.join('\n\n'))
+
+// Ship the browser terminal with the static site, including its license notices.
+await build({
+  stdin:{contents:"export {Terminal} from '@xterm/xterm'; export {FitAddon} from '@xterm/addon-fit'; import '@xterm/xterm/css/xterm.css'",resolveDir:process.cwd()},
+  bundle:true,platform:'browser',format:'esm',minify:true,outfile:out+'xterm.js'
+})

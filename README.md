@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://kryiyi-lab.github.io/linux-trail-lab/"><img src="docs/images/open-zh.svg" width="184" alt="在线体验"></a><br>
   <a href="https://kryiyi-lab.github.io/linux-trail-lab/"><strong>https://kryiyi-lab.github.io/linux-trail-lab/</strong></a><br>
-  无需注册、安装软件或准备服务器
+  <a href="https://kryiyi-lab.github.io/linux-trail-lab/playground.html"><strong>直接打开自由终端 ↗</strong></a>　·　无需注册或安装
 </p>
 
 <p align="center">
@@ -25,7 +25,8 @@
 
 | 想练什么 | 打开练习 | 试着回答 |
 | --- | --- | --- |
-| Linux 命令入门 | [12 关基础课与自由练习](https://kryiyi-lab.github.io/linux-trail-lab/basic.html) | 怎样从文件中筛出符合条件的行？ |
+| Linux 命令入门 | [12 关基础课](https://kryiyi-lab.github.io/linux-trail-lab/basic.html) | 怎样从文件中筛出符合条件的行？ |
+| 自由练习 | [独立终端](https://kryiyi-lab.github.io/linux-trail-lab/playground.html) | 怎样用一条管道统计日志里每种 HTTP 状态码的次数？ |
 | 运维与 SRE 值班 | [20 张模拟工单](https://kryiyi-lab.github.io/linux-trail-lab/#lab) | Nginx 报 502 时，怎么判断上游服务是否在监听正确的端口？ |
 | Bash 自动化 | [4 道脚本题 · 20 组测试](https://kryiyi-lab.github.io/linux-trail-lab/#code) | 新版没有收到请求，脚本该放行还是报告样本不足？ |
 | 容量规划 | [3 个交互模型](https://kryiyi-lab.github.io/linux-trail-lab/#sim) | 加了应用副本，支付服务为什么仍然过载？ |
@@ -37,6 +38,22 @@
 | [值班实战](https://kryiyi-lab.github.io/linux-trail-lab/?case=7) | [脚本工坊](https://kryiyi-lab.github.io/linux-trail-lab/#code) | [容量推演](https://kryiyi-lab.github.io/linux-trail-lab/#sim) |
 | :---: | :---: | :---: |
 | [![Kubernetes 就绪探针工单](docs/images/on-call.png)](docs/images/on-call.png) | [![灰度发布门禁脚本编辑器](docs/images/scripts.png)](docs/images/scripts.png) | [![调节应用副本和重试预算](docs/images/capacity.png)](docs/images/capacity.png) |
+
+## 自由终端 · 给访问日志做一次统计
+
+[打开自由终端](https://kryiyi-lab.github.io/linux-trail-lab/playground.html)后，先看 5 条模拟访问记录，数一数有几次请求返回 503。再运行脚本，核对自己的答案。
+
+```bash
+cat ~/projects/access.log
+bash ~/scripts/status.sh
+nano ~/scripts/status.sh
+```
+
+想加点难度，可以把脚本改成按请求路径统计。用 `Ctrl+O` 保存、`Ctrl+X` 退出，再点顶部的 `+` 新建一个标签运行脚本。各标签共享文件，当前目录、变量和历史记录各自独立。按 `Tab` 补全命令、路径和常用参数，连按两次查看候选，用 `Ctrl+R` 搜索历史。
+
+[![自由终端实景，显示模拟 Ubuntu 系统信息、命令提示符和常用快捷键](docs/images/playground.png)](https://kryiyi-lab.github.io/linux-trail-lab/playground.html)
+
+这是浏览器里的 Ubuntu 24.04 与 WSL2 模拟环境，支持部分 Bash 语法和 Nano、Vim 基础编辑。服务和网络使用模拟数据，无法访问你的本机文件。浏览器允许存储时，刷新后保留 `/home/student` 下的文件和外观设置。清除站点数据会删除这些文件。设置里的「重置练习环境」可恢复示例文件，不影响课程进度。
 
 ## 进阶挑战 · 6 个 Pod 都在运行，为什么只有 2 个能接单？
 
