@@ -15,8 +15,9 @@
 <main>
 <div id=banner><canvas id=art height=84></canvas><small id=badge>ON CALL　 /　 生产实战</small><h1 id=pageTitle>运维开发与 Web 安全</h1><p id=lead>20 张工单，从告警排查到恢复验收。</p></div>
 <div id=lab>
+<button id="resumeCase" hidden></button>
 <div class=grid><aside id=menu></aside><section>
-<div class="row casebar"><div class=row><button id=mobile onclick="menu.scrollIntoView()">工单目录</button><small id=num></small></div><div class="row tools"><label><input type=checkbox id=mode> 独立考核</label><button class=restart onclick="openCase(saved.current)">↻ 重练</button></div></div>
+<div class="row casebar"><div class=row><button id=mobile onclick="menu.scrollIntoView()">工单目录</button><small id=caseNumber></small><small id=num></small></div><div class="row tools"><label><input type=checkbox id=mode> 独立考核</label><button class=restart onclick="restartCase()">↻ 重练</button></div></div>
 <div class="row headline"><div><h2 id=title></h2><p id=desc></p></div><div id=metric></div></div>
 <details id=concept><summary></summary><p></p></details>
 <div id=steps></div><div id=task></div><div id=feedback role=status></div>

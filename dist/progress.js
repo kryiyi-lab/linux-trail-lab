@@ -74,6 +74,21 @@ function route(){
  draw();scrollTo(0,0)
 }
 window.onhashchange=route
-const preferred=Number(new URLSearchParams(location.search).get('case'))-1
-openCase(cases[preferred]?preferred:cases[saved.current]?saved.current:6)
+function startLab(){
+  const raw=new URLSearchParams(location.search).get('case')
+  const requested=Number(raw)-1
+  if(/^[1-9]\d*$/.test(raw)&&cases[requested]){
+    openCase(requested)
+    return
+  }
+  // Landing on the first case must not overwrite the last exercise.
+  openCase(0,false)
+  const last=saved.current
+  if(!Number.isInteger(last)||last<=0||!cases[last])return
+  const button=$('resumeCase')
+  button.textContent='返回上次工单 · 第 '+(last+1)+' 题 · '+cases[last][0]+' →'
+  button.onclick=()=>goCase(last)
+  button.hidden=false
+}
+startLab()
 route()

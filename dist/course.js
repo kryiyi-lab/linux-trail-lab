@@ -63,10 +63,18 @@ function randomCase(){
   goCase(choices[Math.floor(Math.random()*choices.length)],true)
 }
 const term=createTerminal(onCommand,t=>feedback.textContent=t)
-function openCase(i){
-  id=i;C=cases[i];stage=step=0;hintIndex=0;trace=[];saved.current=id;saved[id]??={};gatePassed=false
-  runInfo={hints:0,mistakes:0,solo:mode.checked,started:Date.now(),evidence:[]}
+function restartCase(){openCase(id)}
+function rememberCase(){
+  $('resumeCase').hidden=true
+  if(saved.current===id)return
+  saved.current=id
   persist()
+}
+function openCase(i,remember=true){
+  id=i;C=cases[i];stage=step=0;hintIndex=0;trace=[];saved[id]??={};gatePassed=false
+  runInfo={hints:0,mistakes:0,solo:mode.checked,started:Date.now(),evidence:[]}
+  if(remember)rememberCase()
+  $('caseNumber').textContent='第 '+(i+1)+' 题'
   num.textContent='INC–'+(101+i)+'　·　'+C[2]+'　·　'+C[3];$('title').textContent=C[1];desc.textContent=C[7];support.href=C[16]
   review.innerHTML=panel.innerHTML=coach.textContent=feedback.textContent=''
   concept(i);menuDraw();render();term.init(i)
@@ -144,7 +152,10 @@ function render(){
       const info=document.createElement('div');info.className='scoreline'
       info.textContent=(result.mastered?'独立通过':'完成演练')+'　·　查看示例 '+result.hints+' 次　·　判断失误 '+result.mistakes+' 次'
       review.prepend(info)
-      review.insertAdjacentHTML('beforeend',' <button onclick="goCase(saved.current,true)">独立再练</button>')
+      const retry=document.createElement('button')
+      retry.textContent='独立再练'
+      retry.onclick=()=>goCase(id,true)
+      review.append(retry)
       if([18,12,19].includes(id)){
         let link=document.createElement('button')
         link.textContent='试试容量推演'
@@ -169,6 +180,7 @@ function addEvidence(label,cmd,text,meaning){
   panel.prepend(d)
 }
 function onCommand(d,s){
+  rememberCase()
   feedback.textContent=''
   if(stage===0){
     const newHits=d.hits.filter(n=>!trace.includes(n))

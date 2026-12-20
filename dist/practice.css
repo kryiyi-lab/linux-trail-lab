@@ -9,6 +9,8 @@ nav .routes a[aria-current]::after{content:"";position:absolute;bottom:0;height:
 #banner h1{color:#322b24;letter-spacing:-.6px}
 #banner #lead{color:#614c39}
 #lab .grid,#code .grid{grid-template-columns:265px minmax(0,1fr);align-items:start}
+#resumeCase{display:block;margin:-6px 0 16px;padding:8px 13px;background:#fffefa;color:var(--accent);border:1px solid #e8d6c4;font-size:14px;font-weight:600;text-align:left}
+#resumeCase:hover{background:#ffebdc}
 #menu{padding:22px 13px 13px}
 #menu details{border-top:1px solid #ece8df;padding:3px 0}
 #menu summary{list-style:none;display:flex;align-items:center;gap:7px;padding:12px 7px;color:#343b3b;font-size:15px}
@@ -22,6 +24,7 @@ nav .routes a[aria-current]::after{content:"";position:absolute;bottom:0;height:
 #menu .jump{border-top:1px solid var(--border);text-decoration:none;font-weight:600;color:#985128;padding:14px 9px}
 #menu .surprise{background:#243344;color:#f1f5fb;text-align:center;justify-content:center;padding:11px;font-size:14px}
 #menu .surprise:hover{background:#394d65}
+.casebar{flex-wrap:wrap}
 .casebar .tools{font-size:14px;color:#5b615e;gap:8px}
 .tools label{display:inline-flex;gap:3px;align-items:center;white-space:nowrap}
 .restart{padding:7px 10px}
