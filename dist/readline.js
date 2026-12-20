@@ -30,11 +30,14 @@ export class Line {
     this.draft=''
     this.row=0
   }
+  eraseSequence(){
+    return '\r'+up(this.row)+csi+'J'
+  }
   erase(){
-    this.term.write('\r'+up(this.row)+csi+'J')
+    this.term.write(this.eraseSequence())
     this.row=0
   }
-  redraw(){
+  redraw(clear=false){
     const t=this.term,p=prompt(this.cwd,t.cols)
     let col=0,row=0,i=0,cursor
     const next=c=>{
@@ -53,12 +56,15 @@ export class Line {
       i+=c.length
     }
     cursor??={row,col}
-    this.erase()
-    let display=p+this.text.replaceAll('\n','\r\n> ')
+    // xterm can paint between writes. Send erasure, text and cursor together.
+    const reset=clear?csi+'2J'+csi+'H'+csi+'3J':this.eraseSequence()
+    let display=reset+p+this.text.replaceAll('\n','\r\n> ')
     if(col===0)display+='\r\n'
     t.write(display+'\r'+up(row-cursor.row)+(cursor.col?csi+cursor.col+'C':''))
     this.row=cursor.row
-    t.scrollToBottom()
+    // A forced scroll invalidates the viewport even at the bottom.
+    const {viewportY,baseY}=t.buffer.active
+    if(viewportY<baseY)t.scrollToBottom()
   }
   set(text,at=text.length){
     this.text=text
@@ -71,12 +77,12 @@ export class Line {
   }
   finish(cancel=false){
     const text=this.text
-    this.erase()
-    this.term.writeln(prompt(this.cwd,this.term.cols)+text.replaceAll('\n','\r\n> ')+(cancel?'^C':''))
+    this.term.writeln(this.eraseSequence()+prompt(this.cwd,this.term.cols)+text.replaceAll('\n','\r\n> ')+(cancel?'^C':''))
     if(!cancel&&text.trim()){
       this.history.push(text)
       if(this.history.length>300)this.history.shift()
     }
+    this.row=0
     this.text=this.draft=''
     this.at=0
     this.position=this.history.length
@@ -108,7 +114,7 @@ export class Line {
         const a=left.replace(/\S+\s*$/,'')
         this.set(a+right,a.length);return
       }
-      case '\x0c':this.erase();this.term.write('\x1b[2J\x1b[H\x1b[3J');break
+      case '\x0c':this.redraw(true);return
       default:
         if(!key.startsWith('\x1b')&&key>=' ')this.insert(key)
         return

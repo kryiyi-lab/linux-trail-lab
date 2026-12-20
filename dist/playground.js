@@ -4,7 +4,7 @@ import {edit} from './play-editor.js'
 
 const $=id=>document.getElementById(id)
 const settingsKey='linux-trail-terminal-style'
-let prefs={theme:'night',font:innerWidth<680?14:16,cursor:'block',scenery:true}
+let prefs={theme:'night',font:innerWidth<680?14:16,cursor:'block',blink:false,scenery:true}
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(settingsKey)||'{}'))}catch{}
 const themes={
   night:{foreground:'#e0e6f1',cursor:'#ffac75',green:'#6ce2ae',blue:'#83baff',cyan:'#78ddef',yellow:'#f7c881',red:'#ff878c',magenta:'#c5a5fc',white:'#e5ecf9',black:'#323e57'},
@@ -147,7 +147,7 @@ async function newTab(){
   const term=new Terminal({
     allowTransparency:true,theme:theme(),convertEol:true,scrollback:3500,fontSize:Number(prefs.font),
     fontFamily:'"Cascadia Mono", Consolas, "Liberation Mono", monospace',lineHeight:1.25,
-    cursorStyle:prefs.cursor,cursorBlink:true,drawBoldTextInBrightColors:false,
+    cursorStyle:prefs.cursor,cursorBlink:prefs.blink,drawBoldTextInBrightColors:false,
     rightClickSelectsWord:true,scrollOnUserInput:true
   })
   const fitAddon=new FitAddon()
@@ -388,11 +388,12 @@ function apply(){
     s.term.options.theme=theme()
     s.term.options.fontSize=Number(prefs.font)
     s.term.options.cursorStyle=prefs.cursor
+    s.term.options.cursorBlink=prefs.blink
   }
   if(current){fit(current);update()}
 }
-for(const key of ['theme','cursor','font','scenery']){
-  const field=$(key),property=key==='scenery'?'checked':'value'
+for(const key of ['theme','cursor','font','blink','scenery']){
+  const field=$(key),property=field.type==='checkbox'?'checked':'value'
   field[property]=prefs[key]
   field.oninput=()=>{
     prefs[key]=field[property]

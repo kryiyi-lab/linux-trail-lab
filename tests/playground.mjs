@@ -61,7 +61,33 @@ assert.equal((await fresh.complete('ls > --he')).change,undefined)
 assert.equal((await fresh.complete('ls -- --he')).change,undefined)
 assert.equal((await fresh.complete('help -')).change.value,'-a ')
 
-const line=new Line({cols:40,write(){},writeln(){},scrollToBottom(){}})
+// xterm can paint between writes. An isolated erase briefly hides the prompt,
+// and scrolling an already bottom-aligned viewport refreshes unrelated rows.
+const writes=[],active={viewportY:4,baseY:4}
+let scrolls=0
+const line=new Line({
+  cols:40,buffer:{active},write(s){writes.push(s)},writeln(s){writes.push(s+'\r\n')},
+  scrollToBottom(){scrolls++;active.viewportY=active.baseY}
+})
+function singlePaint(edit){
+  writes.length=0
+  edit()
+  assert.equal(writes.length,1,'keep the prompt and its replacement in one terminal write')
+}
+line.redraw()
+singlePaint(()=>line.key('a'))
+singlePaint(()=>line.key('\x7f'))
+singlePaint(()=>line.insert('跨行输入'.repeat(5)))
+singlePaint(()=>line.key('\x0c'))
+assert.ok(writes[0].includes('跨行输入'))
+singlePaint(()=>line.key('\x01'))
+singlePaint(()=>line.key('\x0b'))
+singlePaint(()=>line.finish(true))
+assert.equal(scrolls,0,'typing at the bottom must not force a viewport refresh')
+active.viewportY=1
+line.set('draft')
+assert.equal(scrolls,1,'return to the draft when looking at older output')
+line.set('')
 line.insert('中文')
 line.key('\x01')
 line.insert('echo ')
