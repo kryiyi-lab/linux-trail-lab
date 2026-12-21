@@ -12,10 +12,14 @@
 <link rel="stylesheet" href="terminal.css"><link rel="stylesheet" href="practice.css"><link rel="stylesheet" href="play-link.css"><link rel="stylesheet" href="handbook.css">
 <link rel="stylesheet" href="language.css">
 <script src="english.js"></script><script src="language.js"></script>
+<link rel="stylesheet" href="accounts.css">
+<script src="account-config.js"></script><script src="learning-store.js"></script>
+<script type="module" src="accounts.js"></script>
 <header><nav><b class=logo><i>&gt;_</i>Linux 小径</b>
 <div class=routes><a href="#lab" id=navLab>值班实战</a><a href="#code" id=navCode>脚本工坊</a><a id=navSim href="#sim">容量推演</a><a href="#handbook" id=navHandbook>值班手册</a><a href="#stats" id=navStats>能力复盘</a></div>
 <a class="playLink" href="playground.html" target="_blank" rel="noopener" title="在新标签页打开自由终端"><span aria-hidden="true">&gt;_</span> 自由终端 ↗</a>
-<a class="introLink" href="basic.html">基础课</a><button onclick="records()" class=notebook>交接本</button><button type="button" id="switchLanguage" translate="no" title="Switch to English" lang="en">EN</button></nav></header>
+<a class="introLink" href="basic.html">基础课</a><button onclick="records()" class=notebook>交接本</button><button type="button" id="switchLanguage" translate="no" title="Switch to English" lang="en">EN</button><button type="button" id="trailAccount" translate="no" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><span></span></button></nav></header>
+<dialog id="trailDialog" translate="no" aria-labelledby="accountHeading"></dialog>
 <main>
 <div id=banner><canvas id=art height=84></canvas><small id=badge>ON CALL　 /　 生产实战</small><h1 id=pageTitle>运维开发与 Web 安全</h1><p id=lead>20 张工单，从告警排查到恢复验收。</p></div>
 <div id=lab>
@@ -30,11 +34,11 @@
 <div class="row helpbar"><button id="casePin" aria-pressed="false"></button><button onclick="guide.showModal()">练习说明</button><a id=support rel=noopener target=_blank>查阅原文</a></div>
 </section></div></div>
 <div id=code hidden></div><div id=sim hidden></div><div id=stats hidden></div><div id=handbook hidden></div>
-<footer>浏览器内模拟演练 · 服务与监控使用样本数据 · 进度保存在本浏览器<br>切换工单会重置模拟环境。请勿输入真实凭据或客户数据。 · <a href="https://github.com/kryiyi-lab/linux-trail-lab/archive/refs/heads/main.zip" download>下载源码（MIT）</a> · <a href="vendor/LICENSE.txt">第三方许可</a></footer></main>
+<footer>浏览器内模拟演练 · 游客进度保存在本机，登录后同步到云端<br>切换工单会重置模拟环境。请勿输入真实凭据或客户数据。 · <a href="https://github.com/kryiyi-lab/linux-trail-lab/archive/refs/heads/main.zip" download>下载源码（MIT）</a> · <a href="vendor/LICENSE.txt">第三方许可</a></footer></main>
 <input type="file" id="fgFile" hidden accept=".json,application/json">
 <dialog id="fgConfirm" aria-labelledby="fgConfirmTitle"><h2 id="fgConfirmTitle">导入学习备份</h2>
-<p>备份时间　<span id="fgDate"></span></p><h3>当前浏览器</h3><p id="fgCurrent"></p><h3>备份文件</h3><p id="fgIncoming"></p>
-<p><strong>导入会替换本机全部课程记录、回答、草稿和手册收藏。</strong>自由终端文件不受影响。其他已打开的课堂页面请刷新后再练习。</p>
+<p>备份时间　<span id="fgDate"></span></p><h3>当前记录</h3><p id="fgCurrent"></p><h3>备份文件</h3><p id="fgIncoming"></p>
+<p><strong>导入会替换当前学习记录、回答、草稿和收藏。登录时也会同步到云端。</strong>自由终端文件不受影响。其他已打开的课堂页面请刷新后再练习。</p>
 <div class="fg-buttons"><button class="light" id="fgKeep">先备份当前记录</button><button onclick="this.closest('dialog').close()" autofocus>取消</button><button class="primary" id="fgReplace">确认替换</button></div></dialog>
 <dialog id=guide><div class=row><h2>如何练出独立排障能力</h2><button onclick="guide.close()">关闭 ×</button></div>
 <p>先写下你认为最可能的原因。用终端查证，尽量用一条新证据排除一个猜测。第 7 至 20 关的观测文件都在 <code>~/incident</code>，可以先运行 <code>ls ~/incident</code>。</p>

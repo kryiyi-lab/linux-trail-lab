@@ -1,5 +1,6 @@
 // Original Chinese copy → English UI and course text. Keep command strings and file paths literal.
 const englishCopy = {
+  "请先在账号面板处理未同步的修改。": "Resolve unsaved changes in Account first.",
   "Linux 小径 · 运维开发与 Web 安全": "Linux Trail Lab · SRE and Web Security",
   "Linux 小径": "Linux Trail",
   "值班实战": "On call",
@@ -1640,5 +1641,12 @@ const englishCopy = {
   " 天": " days",
   "连续练习 ": "Streak · ",
   " 题。": ".",
-  "共掌握 ": "Mastered "
+  "共掌握 ": "Mastered ",
+  "浏览器内模拟演练 · 游客进度保存在本机，登录后同步到云端": "Browser simulation · Guest progress stays local. Sign in for cloud sync.",
+  "导入会替换当前学习记录、回答、草稿和收藏。登录时也会同步到云端。": "Import replaces current progress, answers, drafts and bookmarks. When signed in, this also updates the cloud.",
+  "导出包含演练命令、输出片段与回答，分享前请检查内容。": "Check your commands, output and answers before sharing an export.",
+  "与工单复盘共用回答，自动保存": "Saved automatically and shared with your incident review.",
+  "已保存到当前页面": "Saved in this tab",
+  "换电脑前可到": "Before switching devices, go to ",
+  "当前记录": "Current progress"
 }

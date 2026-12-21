@@ -187,7 +187,7 @@ const FieldGuide=(()=>{
       <p class="fg-lead">${c[7]}</p>
       <div class="row fg-sub"><h3>我的回答</h3><button id="fgTimer">开始 60 秒计时</button></div>
       <textarea rows="4" id="fgAnswer" aria-label="我的面试回答" placeholder="你会先看什么证据？怎样验证判断？什么情况下回退？"></textarea>
-      <div class="row fg-sub"><span id="fgSaved">与工单复盘共用回答，保存在当前浏览器</span></div>
+      <div class="row fg-sub"><span id="fgSaved">与工单复盘共用回答，自动保存</span></div>
       <div class="fg-buttons"><button id="fgReveal" class="primary" aria-expanded="false">对照参考回答</button><a href="${url('cases/'+(i+1))}">查看排障手册</a></div>
       <div id="fgResult" hidden><div class="fg-ok"><b>参考回答</b><p>${c[15]}</p></div>
       <h3>口述自评</h3><div class="fg-buttons"><button id="fgAgain" class="light">还没想清，加入错题本</button><button id="fgUnderstood" class="primary">已掌握，下一题 →</button></div></div>
@@ -196,7 +196,7 @@ const FieldGuide=(()=>{
     $('fgAnswer').oninput=e=>{
       entry.answer=e.target.value
       if(id===i&&$('answer'))$('answer').value=entry.answer
-      $('fgSaved').textContent=persist()?'已保存到本机':'本机存储不可用，请备份'
+      $('fgSaved').textContent=persist()?'已保存到当前页面':'本机存储不可用，请备份'
     }
     const clock=$('fgTimer')
     clock.onclick=()=>{
@@ -299,7 +299,7 @@ const FieldGuide=(()=>{
         return '<div class="fg-entry"><div><small>'+label+'</small><br>'+name+'</div>'+(type==='case'?'<button data-lab="'+i+'" data-exam="1">独立重练 →</button>':'<a href="'+url(type+'/'+(i+1))+'">重练 →</a>')+'</div>'
       }).join(''):'<p>暂时没有错题。试试用一段真实工作中常见的指标做一次判断。</p><a href="#handbook/daily">每日一练 →</a>'}
       <p class="note">工单独立通过、判断题重练正确或面试自评已掌握后，对应条目会移出错题本。</p></section></div>
-      <p class="fg-foot">记录保存在本机。换电脑前可到 <a href="#stats">能力复盘</a> 备份。</p>`
+      <p class="fg-foot">换电脑前可到 <a href="#stats">能力复盘</a> 备份。</p>`
     if($('fgExportPins'))$('fgExportPins').onclick=()=>download(pins)
   }
   function download(keys){

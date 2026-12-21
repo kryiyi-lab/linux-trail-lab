@@ -27,9 +27,9 @@ for(const [i,m] of productionLabs.entries()){
   cases.push([m.name,m.headline,['11:45','12:14','14:02','15:49','16:03','20:00','10:18','17:25','09:02','18:34','13:55','11:15','20:01','21:15'][i],m.host,m.metric,m.series.at(-1)+m.unit,m.after+m.unit,m.story,samples,m.options.map(x=>x[0]),m.correct,m.options.map(x=>x[1]),['cat ~/incident/verify.log',m.verify[0]],m.lesson,m.question,m.response,m.source])
 }
 let saved={},id,C,stage,step,trace=[],hintIndex=0,runInfo,gatePassed=false
-try{saved=JSON.parse(localStorage.opsTrail||'{}')||{}}catch{}
+try{saved=JSON.parse(LearningStore.current.getItem('opsTrail')||'{}')||{}}catch{}
 function persist(){
-  try{localStorage.opsTrail=JSON.stringify(saved);return true}
+  try{LearningStore.current.setItem('opsTrail',JSON.stringify(saved));return true}
   catch{
     const status=$('fgMsg')&&!$('handbook').hidden?$('fgMsg'):$('feedback')
     status.textContent='无法保存，请导出记录。'

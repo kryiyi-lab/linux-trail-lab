@@ -22,3 +22,4 @@ await build({
   stdin:{contents:"export {Terminal} from '@xterm/xterm'; export {FitAddon} from '@xterm/addon-fit'; import '@xterm/xterm/css/xterm.css'",resolveDir:process.cwd()},
   bundle:true,platform:'browser',format:'esm',minify:true,outfile:out+'xterm.js'
 })
+await import('./auth-vendor.mjs')

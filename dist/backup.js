@@ -46,8 +46,7 @@ const Backup=(()=>{
     return data
   }
   function snapshot(){
-    return {format,created:Date.now(),ops:saved,lessons:JSON.parse(localStorage.getItem('linuxPath')||'[]'),
-      lesson:Number(localStorage.getItem('linuxIdx'))||0}
+    return {...LearningStore.snapshot(LearningStore.current),ops:saved}
   }
   function write(storage,data){
     const entries=[['linuxPath',JSON.stringify(data.lessons)],['linuxIdx',String(data.lesson)],['opsTrail',JSON.stringify(data.ops)]]
@@ -90,9 +89,18 @@ const Backup=(()=>{
         $('fgIncoming').textContent=description(data)
         $('fgDate').textContent=new Date(data.created).toLocaleString('zh-CN')
         $('fgKeep').onclick=exportFile
-        $('fgReplace').onclick=()=>{
+        $('fgReplace').onclick=async()=>{
           try{
-            write(localStorage,data)
+            if(LearningStore.member){
+              if(!LearningStore.flush||!await LearningStore.flush()){
+                modal.close()
+                status.textContent='请先在账号面板处理未同步的修改。'
+                return
+              }
+              LearningStore.store({...LearningStore.member,payload:data,dirty:true})
+              await LearningStore.flush()
+            }
+            else write(LearningStore.guest,data)
             window.history.replaceState(null,'',location.pathname+'#stats')
             location.reload()
           }catch{modal.close();status.textContent='无法写入备份，请检查浏览器的存储空间和权限。'}

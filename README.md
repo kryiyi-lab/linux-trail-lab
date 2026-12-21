@@ -24,6 +24,10 @@
 
 [![第 1 题终端实录。依次检查分区、目录和日志，按策略移走已校验的归档副本，再次检查，使用率从 98% 降至 63%](docs/images/disk.gif)](https://kryiyi-lab.github.io/linux-trail-lab/?case=1)
 
+## 学习账号
+
+[登录或注册](https://kryiyi-lab.github.io/linux-trail-lab/?account=login) 后可在不同设备上继续学习。也可以直接以游客身份完成全部课程。游客记录默认留在本机，登录时可选择复制到空账号。登录只在当前标签页有效，关闭前请确认已同步。[账号与同步说明](docs/accounts.md)
+
 ## 从哪里开始
 
 | 想练什么 | 打开练习 | 试着回答 |
@@ -51,7 +55,7 @@
 
 [![命令速查示例，从 awk 参数解释进入自由终端练习](docs/images/handbook.png)](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/commands/awk)
 
-手册可以导出 Markdown，也可以只导出[自己收藏的条目](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/saved)。换设备时，在[能力复盘](https://kryiyi-lab.github.io/linux-trail-lab/#stats)点「备份进度」，再在新浏览器导入 JSON。确认导入会替换该浏览器的课程记录，建议先备份。文件含演练命令、输出片段、脚本草稿和个人回答，请妥善保管。自由终端文件不随备份迁移。
+手册可以导出 Markdown，也可以只导出[自己收藏的条目](https://kryiyi-lab.github.io/linux-trail-lab/#handbook/saved)。换设备时，在[能力复盘](https://kryiyi-lab.github.io/linux-trail-lab/#stats)点「备份进度」，再在新浏览器导入 JSON。确认导入会替换当前进度，登录时也会更新云端记录，建议先备份。文件含演练命令、输出片段、脚本草稿和个人回答，请妥善保管。自由终端文件不随备份迁移。
 
 ## 自由终端 · 给访问日志做一次统计
 
@@ -97,9 +101,10 @@ flowchart LR
     Lab <--> Cases["工单快照与证据判定"]
     UI <-->|脚本与测试结果| Grade["判题 Worker"]
     UI <--> Storage["本地进度与草稿"]
+    UI <-->|登录后| Cloud["Supabase Auth 和 PostgreSQL 行级权限"]
 ```
 
-终端支持部分 Bash 语法，Docker、Kubernetes 和监控数据由练习场景模拟。命令不会提交给真实生产主机。请勿粘贴真实凭据或客户数据。学习记录保存在当前浏览器，换设备或域名后不会自动同步。
+终端支持部分 Bash 语法，Docker、Kubernetes 和监控数据由练习场景模拟。命令不会提交给真实生产主机。请勿粘贴真实凭据或客户数据。游客进度保存在当前浏览器。登录后，学习快照通过 Supabase 按账号保存。自由终端文件留在本地。
 
 ## 本地开发
 

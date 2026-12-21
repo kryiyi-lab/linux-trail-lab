@@ -51,7 +51,7 @@ Start with the guided hints. **查什么** suggests what to inspect, **拆参数
 
 [![An awk pipeline explained in the command reference](docs/images/handbook.png)](https://kryiyi-lab.github.io/linux-trail-lab/?lang=en#handbook/commands/awk)
 
-Export the handbook or just [your bookmarks](https://kryiyi-lab.github.io/linux-trail-lab/?lang=en#handbook/saved) as Markdown. To move progress between browsers, export JSON under [Review](https://kryiyi-lab.github.io/linux-trail-lab/?lang=en#stats). Importing a backup replaces local course records after confirmation. Back up existing progress first. Keep these files private because they contain commands, sample output, script drafts and answers. Standalone terminal files stay in their original browser.
+Export the handbook or just [your bookmarks](https://kryiyi-lab.github.io/linux-trail-lab/?lang=en#handbook/saved) as Markdown. To move progress between browsers, export JSON under [Review](https://kryiyi-lab.github.io/linux-trail-lab/?lang=en#stats). Importing a backup replaces current records, including cloud progress when signed in. Back up existing progress first. Keep these files private because they contain commands, sample output, script drafts and answers. Standalone terminal files stay in their original browser.
 
 ## Free practice · Count HTTP responses
 
@@ -88,6 +88,10 @@ Try the corrected path on one new replica before continuing the rollout. Check f
 
 </details>
 
+## Learning accounts
+
+[Sign in or register](https://kryiyi-lab.github.io/linux-trail-lab/?lang=en&account=login) to continue on another device. All exercises work without an account. Guest data stays local unless you choose to copy it to an empty account. Sign-in lasts for this tab. Wait for sync before closing it.
+
 ## How it works
 
 ```mermaid
@@ -97,9 +101,10 @@ flowchart LR
     Lab <--> Cases["Snapshots and evidence checks"]
     UI <-->|Scripts and results| Grade["Grading worker"]
     UI <--> Storage["Local progress and drafts"]
+    UI <-->|Signed in| Cloud["Supabase Auth and PostgreSQL row-level security"]
 ```
 
-The terminal interprets a subset of Bash. Docker, Kubernetes and monitoring data come from simulated scenarios. Commands run inside the browser. Keep credentials and customer data out of the lab. Progress stays in the current browser and does not sync across devices or origins.
+The terminal interprets a subset of Bash. Docker, Kubernetes and monitoring data come from simulated scenarios. Commands run inside the browser. Keep credentials and customer data out of the lab. Guest progress stays in this browser. Signed-in progress syncs with Supabase. Standalone terminal files stay local.
 
 ## Run locally
 

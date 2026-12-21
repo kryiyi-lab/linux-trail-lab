@@ -23,7 +23,7 @@ function evidenceBlock(parent,i){
 }
 function records(){
   deck.replaceChildren()
-  const p=document.createElement('p');p.textContent='记录保存在当前浏览器。导出包含演练命令、输出片段与回答，分享前请检查内容。';deck.append(p)
+  const p=document.createElement('p');p.textContent='导出包含演练命令、输出片段与回答，分享前请检查内容。';deck.append(p)
   for(let i=0;i<cases.length;i++)evidenceBlock(deck,i)
   book.showModal()
 }
