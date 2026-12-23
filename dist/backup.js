@@ -18,7 +18,9 @@ const Backup=(()=>{
     trace:unique(uint,10),evidence:arrayOf(evidence,10),hints:uint,mistakes:uint,started:uint,
     solo:bool,exam:bool,gatePassed:bool,repaired:bool
   },['trace','evidence','hints','mistakes','started','solo','exam','gatePassed','repaired'])
+  const proof=fields({index:n=>uint(n)&&n<3,cmd:x=>text(x)&&x.length<=500,text:x=>text(x)&&x.length<=900},['index','cmd','text'])
   const rotation=fields({
+    exam:bool,solo:bool,hints:uint,mistakes:uint,proof:arrayOf(proof,3),simulated:bool,
     step:n=>uint(n)&&n<=4,passed:n=>uint(n)&&n<=5,seen:n=>uint(n)&&n<=7,
     config:x=>text(x)&&x.length<=3000,timer:x=>text(x)&&x.length<=500,
     threshold:n=>[80,90,99].includes(n),minutes:n=>[0,2,5].includes(n),

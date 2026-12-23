@@ -130,10 +130,13 @@ function action(){return stage===0?C[8][step]:[checks[id],...C[12]]}
 function renderMetric(){
  const values=series[id].slice()
  if(stage===3)values.push(parseFloat(C[6]))
+ paintMetric(metric,C[4],C[stage===3?6:5],values,stage===3)
+}
+function paintMetric(target,label,value,values,healthy){
  const hi=Math.max(...values),lo=Math.min(...values)
  const pts=values.map((v,i)=>[3+124*i/(values.length-1),32-(v-lo)/(hi-lo||1)*26])
- const color=stage===3?'#15775b':'#d45d29'
- metric.innerHTML='<div>'+C[4]+'</div><strong>'+C[stage===3?6:5]+'</strong><svg viewBox="0 0 130 39" role="img" aria-label="时间顺序的模拟采样 '+values.join('，')+'"><title>'+values.join(' → ')+'</title><path d="M3 36L'+pts.join(' L')+' L127 36Z" fill="'+color+'" opacity=".12"/><polyline fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linejoin="round" points="'+pts.join(' ')+'"/><circle cx="127" cy="'+pts.at(-1)[1]+'" r="3" fill="'+color+'"/></svg>'
+ const color=healthy?'#15775b':'#d45d29'
+ target.innerHTML='<div>'+label+'</div><strong>'+value+'</strong><svg viewBox="0 0 130 39" role="img" aria-label="时间顺序的模拟采样 '+values.join('，')+'"><title>'+values.join(' → ')+'</title><path d="M3 36L'+pts.join(' L')+' L127 36Z" fill="'+color+'" opacity=".12"/><polyline fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linejoin="round" points="'+pts.join(' ')+'"/><circle cx="127" cy="'+pts.at(-1)[1]+'" r="3" fill="'+color+'"/></svg>'
 }
 function noteMistake(kind){
   runInfo.mistakes++
@@ -239,7 +242,7 @@ function addEvidence(label,cmd,text,meaning){
   panel.prepend(d)
 }
 function onCommand(d,s){
-  if(Rotation.active){Rotation.inspect(d);return}
+  if(Rotation.active){Rotation.inspect(d,s);return}
   rememberCase()
   feedback.textContent=''
   if(stage===0){

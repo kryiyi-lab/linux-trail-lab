@@ -24,7 +24,10 @@ function evidenceBlock(parent,i){
 function records(){
   deck.replaceChildren()
   const p=document.createElement('p');p.textContent='导出包含演练命令、输出片段与回答，分享前请检查内容。';deck.append(p)
-  for(let i=0;i<cases.length;i++)evidenceBlock(deck,i)
+  for(let i=0;i<cases.length;i++){
+    evidenceBlock(deck,i)
+    if(i===0)Rotation.notebook(deck)
+  }
   book.showModal()
 }
 function saveNotes(){
@@ -67,7 +70,8 @@ function dashboard(){
  follow.textContent='工单 01 · 日志轮转与告警 →'
  report.prepend(follow)
  const done=ids.filter(i=>saved[i]?.passed).sort((a,b)=>(latest(b)?.date||0)-(latest(a)?.date||0))
- if(!done.length)$('prior').textContent='完成第一张工单后，这里会出现你的实际命令和验收记录。'
+ if(!done.length&&!saved[0]?.rotation)$('prior').textContent='完成第一张工单后，这里会出现你的实际命令和验收记录。'
+ Rotation.notebook($('prior'))
  for(const i of done)evidenceBlock($('prior'),i)
 }
 function openChallenge(i){challengeId=i;if(location.hash==='#code')workshop(i);else location.hash='code'}

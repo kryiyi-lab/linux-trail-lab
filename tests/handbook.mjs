@@ -70,3 +70,13 @@ followUp.ops[0].rotation={step:1,passed:1,seen:7,config:'daily',timer:'',thresho
 assert.equal(Backup.parse(JSON.stringify(followUp)).ops[0].rotation.config,'daily')
 followUp.ops[0].rotation.step=8
 assert.throws(()=>Backup.parse(JSON.stringify(followUp)))
+const lab=followUp.ops[0].rotation
+Object.assign(lab,{step:2,passed:2,exam:true,solo:true,hints:0,mistakes:1,simulated:true,
+  proof:[{index:2,cmd:'journalctl -u logrotate.service',text:'status=0/SUCCESS'}]})
+assert.deepEqual(JSON.parse(JSON.stringify(Backup.parse(JSON.stringify(followUp)))).ops[0].rotation,lab)
+for(const field of [{exam:'yes'},{mistakes:-1},{simulated:0},{proof:Array(4).fill(lab.proof[0])},
+  {proof:[{...lab.proof[0],index:3}]},{proof:[{...lab.proof[0],text:'x'.repeat(901)}]}]){
+  const invalid=structuredClone(followUp)
+  Object.assign(invalid.ops[0].rotation,field)
+  assert.throws(()=>Backup.parse(JSON.stringify(invalid)))
+}

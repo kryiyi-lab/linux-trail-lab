@@ -313,13 +313,27 @@ export class Lab {
     let r=await this.bash.exec('shopt -s expand_aliases\n'+aliases+setup+(this.code?'(exit '+this.code+')\n':'')+s,{cwd:this.cwd,env:this.env})
     this.env=r.env;this.cwd=r.env.PWD||before;this.code=r.exitCode
     let hits=await this.evidence(s,r,before)
+    // In the follow-up only credit readings from the relevant host sources.
+    // Keep these separate from the first incident's repair verification.
+    const rotationChecks=this.id===0&&this.fixed&&r.exitCode===0?this.rotationChecks(r.stdout):[]
     let limit=t=>t.length<=18000?t:t.slice(0,10500)+'\n… 终端折叠了中间输出，使用管道可处理完整数据 …\n'+t.slice(-6000)
     let typo=''
     if(this.code===127){
       const cmd=s.split(/\s+/)[0]
       typo=available.find(x=>x.length===cmd.length&&[...x].filter((c,i)=>c!==cmd[i]).length===1)||''
     }
-    return {stdout:limit(r.stdout),stderr:limit(r.stderr),exitCode:r.exitCode,cwd:this.cwd,hits,typo,clear:this.calls.some(c=>c.k==='clear')}
+    return {stdout:limit(r.stdout),stderr:limit(r.stderr),exitCode:r.exitCode,cwd:this.cwd,hits,rotationChecks,typo,clear:this.calls.some(c=>c.k==='clear')}
+  }
+  rotationChecks(out){
+    const matches=(op,test)=>this.calls.some(c=>c.k===op&&c.code===0&&test(c.args))
+    const config=this.calls.some(c=>['cat','head','tail','grep','sed','awk','rg','nl'].includes(c.k)&&
+      c.code===0&&c.args.some(a=>full(c.cwd,a)==='/etc/logrotate.d/orders'))
+    const timer=matches('systemctl',a=>a.includes('logrotate.timer')||a.includes('list-timers'))
+    const history=matches('journalctl',a=>a.some(x=>/^(?:--unit=)?logrotate(?:\.service)?$/.test(x)))||
+      matches('systemctl',a=>a.includes('logrotate.service'))
+    return [config&&/\bmonthly\b/.test(out)&&/\bnocompress\b/.test(out),
+      timer&&/OnCalendar=daily|May 11 00:00.*logrotate.timer/.test(out),
+      history&&out.includes('status=0/SUCCESS')].flatMap((yes,i)=>yes?[i]:[])
   }
   async evidence(s,r,before){
     const out=r.stdout,called=(...ks)=>this.calls.some(c=>ks.includes(c.k))
