@@ -90,7 +90,7 @@ Try the corrected path on one new replica before continuing the rollout. Check f
 
 ## Learning accounts
 
-[Sign in or register](https://kryiyi-lab.github.io/linux-trail-lab/?lang=en&account=login) to continue on another device. All exercises work without an account. Guest data stays local unless you choose to copy it to an empty account. Sign-in lasts for this tab. Wait for sync before closing it.
+[Sign in with GitHub](https://kryiyi-lab.github.io/linux-trail-lab/?lang=en&account=login) to continue on another device. The first sign-in creates your learning account. All exercises work without an account. Guest data stays local unless you choose to copy it to an empty account. Sign-in lasts for this tab. Wait for sync before closing it.
 
 ## How it works
 

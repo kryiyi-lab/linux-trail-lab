@@ -26,7 +26,7 @@
 
 ## 学习账号
 
-[登录或注册](https://kryiyi-lab.github.io/linux-trail-lab/?account=login) 后可在不同设备上继续学习。也可以直接以游客身份完成全部课程。游客记录默认留在本机，登录时可选择复制到空账号。登录只在当前标签页有效，关闭前请确认已同步。[账号与同步说明](docs/accounts.md)
+[使用 GitHub 登录](https://kryiyi-lab.github.io/linux-trail-lab/?account=login) 后可在不同设备上继续学习。也可以直接以游客身份完成全部课程。游客记录默认留在本机，首次授权时自动创建学习账号，仅在云端为空时才会询问是否复制本机学习记录。登录只在当前标签页有效，关闭前请确认已同步。[账号与同步说明](docs/accounts.md)
 
 ## 从哪里开始
 

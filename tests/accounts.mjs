@@ -16,7 +16,7 @@ function setup(){
   const open=()=>runInNewContext(read('learning-store.js')+';LearningStore',{...context})
   const store=open()
   store.guest.setItem('opsTrail','{"current":3}')
-  store.store({uid:'learner',project:config.url,dirty:true,revision:1,payload:store.snapshot()})
+  store.store({uid:'learner',provider:'github',project:config.url,dirty:true,revision:1,payload:store.snapshot()})
   return {store,open}
 }
 test('member, guest and restored tab data are separate',()=>{
@@ -77,15 +77,9 @@ test('cloud client requires matching identity and checks the revision returned b
   assert.equal(calls[0].opts.method,'PATCH')
   assert.deepEqual(Object.keys(JSON.parse(calls[0].opts.body)),['payload'])
 })
-
-test('auth feedback distinguishes mail delivery from network and other server errors',async()=>{
-  const {authFeedback}=await import('../dist/auth-feedback.js')
-  for(const kind of ['confirmation','recovery']){
-    const text=authFeedback({status:500,message:'Error sending '+kind+' email: provider details'})
-    assert.match(text[0],/未能发出邮件/)
-    assert.doesNotMatch(text.join(' '),/provider details/)
-  }
-  assert.match(authFeedback({status:500,message:'Database error saving new user'})[0],/账号服务暂时出错/)
-  assert.match(authFeedback({status:0})[0],/网络/)
-  assert.equal(authFeedback({status:400,code:'invalid_credentials'}),null)
+test('a legacy email snapshot does not open as a GitHub account',()=>{
+  const {store,open}=setup()
+  store.store({...store.member,provider:'email'})
+  assert.equal(open().member,null)
+  assert.equal(open().current.getItem('opsTrail'),'{"current":3}')
 })

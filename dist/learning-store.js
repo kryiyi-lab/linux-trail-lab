@@ -17,7 +17,7 @@ const LearningStore=(()=>{
   function load(){
     try{
       const state=JSON.parse(sessionStorage.getItem(accountKey))
-      if(state?.project===trailAccountConfig.url && state?.uid && state.payload && trailAccountConfig.url)return state
+      if(state?.provider==='github' && state.project===trailAccountConfig.url && state?.uid && state.payload && trailAccountConfig.url)return state
     }catch{}
     return null
   }
