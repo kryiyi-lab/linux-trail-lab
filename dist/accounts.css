@@ -72,3 +72,13 @@ main.restoring>:not(#banner){visibility:hidden}
  #trailHistory>summary span{display:block;margin:4px 0 0;font-size:12px}
  #trailHistory>summary,#trailHistory>div{padding-inline:12px}
 }
+:is(#trailHistory,#trailDialog) button.rotationShortcut{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+ padding:11px 16px;background:#fff5e9;color:#25344a;text-align:left;
+ font:650 15px/1.45 system-ui;border:1px solid #efd8ba;border-radius:10px
+}
+#trailHistory button.rotationShortcut{border-width:1px 0;border-radius:0}
+:is(#trailHistory,#trailDialog) button.rotationShortcut:hover{background:#ffead2;text-decoration:none}
+.rotationShortcut small{display:block;font:600 12px/1.5 system-ui;color:#96502c;letter-spacing:0}
+.rotationShortcut span:last-child{white-space:nowrap;font-size:13px;color:#91380f}
+.rotationShortcut:focus-visible{outline:3px solid #e98651;outline-offset:-3px}

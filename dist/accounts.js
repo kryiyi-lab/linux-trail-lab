@@ -1,4 +1,4 @@
-import {mountHistory} from './learning-history.js'
+import {mountHistory,rotationShortcut} from './learning-history.js?v=inc101-2'
 import {addGuestProgress,sameProgress} from './recover-progress.js'
 import {destination,githubLogin,sessionStore} from './github-auth.js'
 import {progressAPI} from './cloud.js'
@@ -202,7 +202,7 @@ async function recoverGuest(){
 }
 function memberPanel(){
   heading(tr('我的账号','My account'))
-  dialog.append(node('p',store.member.name),node('p',tr(
+  dialog.append(node('p',store.member.name),rotationShortcut(store.member.payload.ops,onBasic,()=>dialog.close()),node('p',tr(
     '此浏览器会记住登录。云端记录与游客记录分开保存。使用共享设备后请退出登录。',
     'This browser remembers your sign-in. Guest progress stays separate. Sign out after using a shared device.')))
   const actions=node('div','','actions')

@@ -1,3 +1,29 @@
+// This follow-up is available even when an older account has no rotation record.
+// Only the exercise itself may create progress.
+export function rotationShortcut(ops,basic,close){
+  const en=language.locale==='en'
+  const progress=ops[0]?.rotation
+  const button=document.createElement('button')
+  button.type='button'
+  button.className='rotationShortcut'
+  const label=document.createElement('span')
+  const part=document.createElement('small')
+  part.textContent=en?'Case 1 · Part 2':'第 1 题 · 第二阶段'
+  label.append(part,en?'Rotation and alerts':'日志轮转与告警')
+  const action=document.createElement('span')
+  if(progress?.done)action.textContent=en?'✓ Completed':'✓ 已完成'
+  else if(progress)action.textContent=(en?'Resume · ':'继续 · ')+progress.passed+' / 5'
+  else action.textContent=en?'Start':'开始练习'
+  action.textContent+=' →'
+  button.append(label,action)
+  button.onclick=()=>{
+    close?.()
+    if(basic)location.assign('./#rotation')
+    else location.hash='rotation'
+  }
+  return button
+}
+
 // Each line points back to the live exercise. User input is always text.
 export function mountHistory(store,importGuest,hasGuest){
   const box=document.createElement('details')
@@ -5,7 +31,6 @@ export function mountHistory(store,importGuest,hasGuest){
   box.translate=false
   box.open=true
   const title=document.createElement('summary'),list=document.createElement('div')
-  box.append(title,list)
   document.querySelector('#banner').after(box)
   const tr=(zh,en)=>language.locale==='en'?en:zh
   const basic=typeof Backup==='undefined'
@@ -39,6 +64,7 @@ export function mountHistory(store,importGuest,hasGuest){
     title.replaceChildren(node('strong',tr('我的练习','My practice')),
       node('span',tr('工单 '+completed+'/20 · 进行中 '+partial+' · 基础课 '+done.length+'/12 · 脚本 '+programs.length,
         'Cases '+completed+'/20 · In progress '+partial+' · Basics '+done.length+'/12 · Scripts '+programs.length)))
+    box.replaceChildren(title,rotationShortcut(ops,basic),list)
     list.replaceChildren()
     if(basic){
       row(tr('查看所有练习与回答','All exercises and answers'),store.member.name,()=>location.assign('./'))
@@ -46,10 +72,6 @@ export function mountHistory(store,importGuest,hasGuest){
       return
     }
     if(hasGuest())row(tr('补入游客记录','Import guest progress'),tr('本机还有其他练习','More practice on this device'),importGuest)
-    if(ops[0]?.rotation){
-      const r=ops[0].rotation
-      row(tr('01　日志轮转与告警','01　Rotation and alerts'),r.done?tr('✓ 已完成','✓ Completed'):r.passed+' / 5',()=>{location.hash='rotation'})
-    }
     for(const i of ids){
       const item=ops[i],cp=item.checkpoint,task=cases[i]
       const state=cp?.repaired?tr('待验收','Verify change'):
