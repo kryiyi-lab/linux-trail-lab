@@ -1,3 +1,4 @@
+import {authFeedback} from './auth-feedback.js'
 import {progressAPI} from './cloud.js'
 import {createSync} from './account-sync.js'
 
@@ -58,8 +59,8 @@ async function perform(action){
   notice(tr('处理中…','Working…'))
   try{await action()}
   catch(e){
-    const message={
-      invalid_credentials:['邮箱或密码不正确。','Incorrect email or password.'],
+    const message=authFeedback(e)||{
+      invalid_credentials:['邮箱或密码不正确。首次使用请先注册并验证邮箱。','Incorrect email or password. First time here? Register and verify your email first.'],
       email_not_confirmed:['请先点击邮件中的验证链接。','Verify your email first.'],
       email_address_not_authorized:['当前发信服务只支持项目成员。可继续游客练习，等待站点开放邮件服务。','The email service is limited to project members. Continue as a guest for now.'],
       email_address_invalid:['暂时无法向此邮箱发信，请检查地址或继续游客练习。','Unable to send to this address. Check it or continue as a guest.'],
@@ -75,6 +76,7 @@ async function perform(action){
       mismatch:['两次输入的密码不一致。','Passwords do not match.']
     }[e.code]||['操作未完成，请检查网络、邮箱和密码后重试。','Request failed. Check the connection and credentials, then retry.']
     notice(tr(...message),true)
+    status.scrollIntoView({block:'nearest'})
   }finally{lock(false)}
 }
 function failure(code){return Object.assign(Error(code),{code})}
@@ -175,7 +177,8 @@ function authForm(which){
       if(error)throw error
       if(!data.session){
         show('login')
-        notice(tr('如需验证，请点击邮件中的链接，再用邮箱登录。','Check your inbox for a confirmation link, then sign in.'))
+        notice(tr('请查看收件箱和垃圾邮件，点击验证链接后再登录。如果已验证，可直接登录。','Check your inbox and spam folder. Open the confirmation link before signing in. Already verified? Sign in now.'))
+        status.scrollIntoView({block:'nearest'})
         return
       }
       await activate(data.user,values.has('copyGuest'))
@@ -275,7 +278,7 @@ async function start(){
     return
   }
   if(onBasic||!flow)return
-  show('login')
+  show(flow==='register'?'register':'login')
   if(flow==='recover'){
     await perform(async()=>{
       await init()

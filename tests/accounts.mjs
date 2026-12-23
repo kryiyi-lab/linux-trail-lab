@@ -77,3 +77,15 @@ test('cloud client requires matching identity and checks the revision returned b
   assert.equal(calls[0].opts.method,'PATCH')
   assert.deepEqual(Object.keys(JSON.parse(calls[0].opts.body)),['payload'])
 })
+
+test('auth feedback distinguishes mail delivery from network and other server errors',async()=>{
+  const {authFeedback}=await import('../dist/auth-feedback.js')
+  for(const kind of ['confirmation','recovery']){
+    const text=authFeedback({status:500,message:'Error sending '+kind+' email: provider details'})
+    assert.match(text[0],/未能发出邮件/)
+    assert.doesNotMatch(text.join(' '),/provider details/)
+  }
+  assert.match(authFeedback({status:500,message:'Database error saving new user'})[0],/账号服务暂时出错/)
+  assert.match(authFeedback({status:0})[0],/网络/)
+  assert.equal(authFeedback({status:400,code:'invalid_credentials'}),null)
+})
