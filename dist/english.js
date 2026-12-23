@@ -16,6 +16,7 @@ const englishCopy = {
   "运维开发与 Web 安全": "SRE and web security",
   "20 张工单，从告警排查到恢复验收。": "20 incidents, from alert to recovery.",
   "工单目录": "All incidents",
+  "已恢复上次练习的步骤和证据。模拟终端已重新初始化。": "Resumed your last step and evidence in a fresh terminal.",
   "独立考核": "Exam mode",
   "↻ 重练": "↻ Retry",
   "练习说明": "How to practice",

@@ -56,3 +56,19 @@
  header nav:not(:has(.routes)) #trailAccount{grid-area:1/3;justify-self:end}
  header nav:not(:has(.routes)) .playLink{justify-self:end}
 }
+main.restoring>:not(#banner){visibility:hidden}
+#trailHistory{margin:0 0 18px;background:#fffefa;border:1px solid #e3ded2;border-radius:14px;color:#273446;overflow:hidden;font-size:14px}
+#trailHistory>summary{padding:12px 18px;cursor:pointer;background:#faf5eb;color:#a44119}
+#trailHistory strong{font-size:16px;margin:0 16px 0 5px;color:#252e39}
+#trailHistory>summary span{font-weight:500;color:#495365}
+#trailHistory>div{max-height:min(32vh,300px);overflow:auto;padding:0 18px;overscroll-behavior:contain}
+#trailHistory>div>div{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;padding:8px 0;border-top:1px solid #ece7dc}
+#trailHistory button{text-align:left;justify-self:start;font-size:14px;padding:3px 0;font-weight:650;white-space:normal;overflow-wrap:anywhere}
+#trailHistory button:hover,#trailHistory details summary{color:#a44119;text-decoration:underline;cursor:pointer}
+#trailHistory>div>div>span{font-size:13px;color:#206d54;max-width:42vw;overflow-wrap:anywhere}
+#trailHistory p,#trailHistory details{grid-column:1/-1;font-size:13px;color:#555e69;margin:2px 0;overflow-wrap:anywhere}
+#trailHistory pre{white-space:pre-wrap;background:#f3f2eb;padding:8px;border-radius:6px;max-height:180px;overflow:auto}
+@media(max-width:620px){
+ #trailHistory>summary span{display:block;margin:4px 0 0;font-size:12px}
+ #trailHistory>summary,#trailHistory>div{padding-inline:12px}
+}

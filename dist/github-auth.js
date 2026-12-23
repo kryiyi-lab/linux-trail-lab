@@ -57,10 +57,12 @@ export function githubLogin(config,auth,storage){
 
 // Supabase returns a provider token on the first OAuth exchange. The learning
 // app only needs the Supabase session and never calls the GitHub API.
-export function sessionStore(storage,sessionKey){
+export function sessionStore(storage,sessionKey,durable=storage){
+  // PKCE verifier and return route stay in the initiating tab.
+  const target=k=>k===sessionKey?durable:storage
   return {
-    getItem:k=>storage.getItem(k),
-    removeItem:k=>storage.removeItem(k),
+    getItem:k=>target(k).getItem(k),
+    removeItem:k=>target(k).removeItem(k),
     setItem(k,v){
       if(k===sessionKey){
         const session=JSON.parse(v)
@@ -68,7 +70,7 @@ export function sessionStore(storage,sessionKey){
         delete session.provider_refresh_token
         v=JSON.stringify(session)
       }
-      storage.setItem(k,v)
+      target(k).setItem(k,v)
     }
   }
 }

@@ -155,9 +155,9 @@ function createTerminal(onResult,onError){
   }
   function failure(t){worker?.terminate();ready=false;unlock();state('终端未就绪','warn');append(t,'err');onError(t)}
   function restart(reason){init(caseNum,true);append(reason+'，已重置虚拟文件。','err')}
-  function init(n,keep=false){
+  function init(n,keep=false,stage=0){
     caseNum=n
-    if(!keep){wasFixed=false;log.replaceChildren();history=[];pos=0;draft='';last='';ps.textContent='';line.value='';resize()}
+    if(!keep){afterFix=null;wasFixed=stage>=2;log.replaceChildren();history=[];pos=0;draft='';last='';ps.textContent='';line.value='';resize()}
     worker?.terminate();clearTimeout(timer);ready=false
     worker=new Worker('./worker.js',{type:'module'})
     worker.onerror=e=>failure('无法启动模拟终端。请刷新页面重试。'+(e.message||''))
@@ -172,7 +172,10 @@ function createTerminal(onResult,onError){
         state('●  就绪','ok')
         if(wasFixed)send('repair')
       }else if(d.op==='repair'){
-        wasFixed=true;append('✓ 变更已执行，请检查服务和指标。','welcome');state('待验收','ok');afterFix?.();afterFix=null
+        wasFixed=true
+        if(stage===3)state('✓ 工单已恢复','ok')
+        else{append('✓ 变更已执行，请检查服务和指标。','welcome');state('待验收','ok')}
+        afterFix?.();afterFix=null
       }else{
         if(d.clear)log.replaceChildren()
         if(d.stdout)append(d.stdout,/^(help|man)(\s+[\w-]+)?$/.test(last)?'manualText':'')

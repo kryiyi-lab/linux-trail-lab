@@ -3,13 +3,13 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 
 const script=readFileSync(new URL('../dist/progress.js',import.meta.url),'utf8')
-function visit(search,current,hash='#lab'){
+function visit(search,current,hash='#lab',signedIn=false){
   const cases=Array.from({length:20},(_,i)=>['工单'+(i+1)])
   const resume={hidden:true}
   const saved={current}
   let active
   runInNewContext(script,{
-    window:{},document:{},location:{search,hash},URLSearchParams,cases,saved,
+    window:{},document:{},LearningStore:{member:signedIn},location:{search,hash},URLSearchParams,cases,saved,
     $:key=>key==='resumeCase'?resume:{setAttribute(){},removeAttribute(){}},
     openCase(i,remember=true){active=i;if(remember)saved.current=i},
     goCase(i){active=i},
@@ -19,6 +19,8 @@ function visit(search,current,hash='#lab'){
 }
 
 assert.equal(visit('',undefined,'').active,0)
+assert.equal(visit('',6,'#lab',true).active,6)
+assert.equal(visit('?case=2',6,'#lab',true).active,1)
 const returning=visit('',6)
 assert.equal(returning.active,0)
 assert.equal(returning.saved.current,6)

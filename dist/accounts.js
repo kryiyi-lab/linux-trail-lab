@@ -1,3 +1,5 @@
+import {mountHistory} from './learning-history.js'
+import {addGuestProgress,sameProgress} from './recover-progress.js'
 import {destination,githubLogin,sessionStore} from './github-auth.js'
 import {progressAPI} from './cloud.js'
 import {createSync} from './account-sync.js'
@@ -6,7 +8,7 @@ const config=trailAccountConfig,store=LearningStore
 const entry=document.getElementById('trailAccount'),dialog=document.getElementById('trailDialog')
 const onBasic=typeof Backup==='undefined'
 const tr=(cn,en)=>language.locale==='en'?en:cn
-const sessionKey='trail-auth-'+config.url.split('.')[0].slice(8)
+const sessionKey=store.sessionKey
 const status=document.createElement('div')
 status.setAttribute('role','status')
 let client,api,sync,github,busy=false,phase='synced',view='login'
@@ -41,7 +43,8 @@ function update(state=phase){
   entry.querySelector('span').textContent=!store.member?tr('GitHub 登录','GitHub sign in'):
     warning?tr('未同步','Unsaved'):phase==='pending'?tr('同步中','Saving'):tr('账号','Account')
   entry.title=store.member?tr(...statuses[phase]):tr('使用 GitHub 登录并同步学习进度','Sign in with GitHub to sync progress')
-  if(view==='member')notice(tr(...statuses[phase]),warning)
+  if(view==='member')notice(store.member?.tabOnly&&phase!=='synced'?
+    tr('本机存储空间不足，请先不要关页，下载备份。','Storage is full. Back up before closing this tab.'):tr(...statuses[phase]),warning)
 }
 function lock(value){
   busy=value;entry.disabled=value
@@ -65,15 +68,23 @@ async function perform(action){
     const message=Object.hasOwn(messages,e.message)?messages[e.message]:
       ['无法连接账号服务，请检查网络后重试。','Could not reach the account service. Check your connection and retry.']
     if(!dialog.open)show('login')
+    if(e.message==='cloud'&&localStorage.getItem(sessionKey)&&!store.member){
+      dialog.querySelector('.github').replaceWith(button(tr('重试恢复进度','Retry restoring progress'),()=>location.reload(),'cta'))
+    }
     notice(tr(...message),true)
   }finally{lock(false)}
 }
 async function init(){
   if(client)return
   try{sessionStorage.setItem('trail-check','1');sessionStorage.removeItem('trail-check')}catch{throw Error('storage')}
+  // Upgrade the previous tab-only session once, without reviving it after logout.
+  const storage=sessionStore(sessionStorage,sessionKey,localStorage)
+  const old=sessionStorage.getItem(sessionKey)
+  if(old&&store.member&&!storage.getItem(sessionKey))storage.setItem(sessionKey,old)
+  sessionStorage.removeItem(sessionKey)
   const {AuthClient}=await import('./vendor/auth.js')
   client=new AuthClient({url:config.url+'/auth/v1',headers:{apikey:config.publishableKey},
-    storageKey:sessionKey,storage:sessionStore(sessionStorage,sessionKey),
+    storageKey:sessionKey,storage,
     flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true,
     fetch:(url,opts)=>fetch(url,{...opts,signal:opts?.signal||AbortSignal.timeout(18000)})})
   api=progressAPI(config,client)
@@ -94,8 +105,8 @@ function show(which){
   else{
     heading(tr('同步学习进度','Sync your progress'))
     dialog.append(node('p',tr(
-      '首次授权会自动创建学习账号。登录后，做题进度、演练命令、回答和脚本草稿会同步到云端。自由终端文件仍保存在本机。',
-      'Your first sign-in creates a learning account. Progress, lab commands, answers and drafts sync to the cloud. Terminal files stay on this device.')),
+      '此浏览器会记住登录，共享设备上请用完退出。首次授权会自动创建学习账号。登录后，做题进度、演练命令、回答和脚本草稿会同步到云端。自由终端文件仍保存在本机。',
+      'This browser remembers you. Sign out on shared devices. Your first sign-in creates a learning account. Progress, lab commands, answers and drafts sync to the cloud. Terminal files stay on this device.')),
       button(tr('使用 GitHub 登录','Sign in with GitHub'),begin,'cta github'),
       button(tr('继续游客练习','Continue as guest'),()=>dialog.close(),'minor'))
   }
@@ -118,7 +129,7 @@ function guestCopy(){
   try{snapshot=Backup.parse(JSON.stringify(store.snapshot()))}catch{return null}
   const {ops,lessons,lesson}=snapshot
   const study=ops.study
-  const progress=lessons.length||lesson||ops.current||Object.values(ops).some(x=>x?.passed||x?.answer||x?.retry)||
+  const progress=lessons.length||lesson||ops.current||Object.values(ops).some(x=>x?.passed||x?.answer||x?.retry||x?.checkpoint)||
     Object.keys(ops.code||{}).length||Object.keys(ops.plans||{}).length||
     (study&&Object.values(study).some(list=>Object.keys(list).length))
   if(!progress)return null
@@ -127,19 +138,23 @@ function guestCopy(){
     'This account has no saved progress. Copy guest progress, commands, answers and drafts to it? Cancel to start fresh. Your local records will stay here.'
   ))?snapshot:null
 }
-async function activate({user,context}){
+async function activate({user,context},returning=false){
   try{
+    let pending=store.draft(user.id)
     const row=await api.read(user.id)
-    const copy=row?null:guestCopy()
-    const payload=Backup.parse(JSON.stringify(row?.payload??copy??fresh()))
+    if(pending&&sameProgress(pending.payload,row?.payload)){
+      store.discard(pending)
+      pending=null
+    }
+    const copy=row||pending||returning?null:guestCopy()
+    const payload=Backup.parse(JSON.stringify(pending?.payload??row?.payload??copy??fresh()))
     const name=user.user_metadata?.user_name||user.user_metadata?.preferred_username
     store.store({uid:user.id,provider:'github',name:typeof name==='string'?'@'+name:'GitHub',
-      project:config.url,payload,revision:row?.revision||0,dirty:!!copy})
+      project:config.url,payload,revision:pending?.revision??row?.revision??0,dirty:!!(pending||copy)})
     history.replaceState(null,'',destination(location.href,context))
     location.reload()
   }catch{
-    await client.signOut({scope:'local'}).catch(()=>{})
-    sessionStorage.removeItem(sessionKey)
+    // Keep the session and the recovery copy for the next online attempt.
     throw Error('cloud')
   }
 }
@@ -152,18 +167,47 @@ function download(){
 }
 async function signOut(){
   try{await client?.signOut({scope:'local'})}finally{
+    store.discard(store.member)
     store.clear()
+    localStorage.removeItem(sessionKey)
     sessionStorage.removeItem(sessionKey)
     location.reload()
   }
 }
+function extraGuest(){
+  try{
+    const guest=Backup.parse(JSON.stringify(store.snapshot()))
+    const current=store.member.payload
+    return !sameProgress(current,addGuestProgress(current,guest))
+  }catch{return false}
+}
+async function recoverGuest(){
+  if(!sync||!await sync.flush()){show('member');return}
+  const member=store.member
+  const guest=Backup.parse(JSON.stringify(store.snapshot()))
+  const merged=Backup.parse(JSON.stringify(addGuestProgress(member.payload,guest)))
+  if(sameProgress(member.payload,merged)){
+    if(!dialog.open)show('member')
+    notice(tr('本浏览器没有可补入的新游客记录。请在原来练习的浏览器中查看。','No additional guest progress here. Check the browser you used to practice.'))
+    return
+  }
+  const message=tr('将本浏览器的游客练习、证据、回答和脚本补入当前账号并同步？已有回答和草稿优先，游客原件保留。',
+    'Add guest progress, evidence, answers and scripts from this browser to this account and sync? Existing answers and drafts take priority. Guest originals stay here.')
+  if(!confirm(message)){update();return}
+  merged.created=Date.now()
+  store.store({...member,payload:merged,dirty:true})
+  await sync.flush()
+  // Reload from the tab copy even if the network is down.
+  location.reload()
+}
 function memberPanel(){
   heading(tr('我的账号','My account'))
   dialog.append(node('p',store.member.name),node('p',tr(
-    '登录仅在本标签页有效。云端记录与游客进度分开保存。关闭前请确认同步完成。',
-    'This tab is signed in. Cloud progress is separate from guest data. Wait for saving to finish before closing.')))
+    '此浏览器会记住登录。云端记录与游客记录分开保存。使用共享设备后请退出登录。',
+    'This browser remembers your sign-in. Guest progress stays separate. Sign out after using a shared device.')))
   const actions=node('div','','actions')
   actions.append(button(tr('下载备份','Download backup'),download))
+  if(!onBasic)actions.append(button(tr('补入游客记录','Import guest progress'),()=>perform(recoverGuest)))
   if(!onBasic)actions.append(button(tr('载入云端记录','Load cloud copy'),()=>perform(async()=>{
     if(!confirm(tr('载入云端记录会替换本页进度并重新加载。已备份需要保留的修改吗？','Replace this tab with the cloud version and reload? Back up local changes first.'))){
       update();return
@@ -202,6 +246,14 @@ async function start(){
     if(denied||url.hash==='#_=_')url.hash=''
     history.replaceState(history.state,'',url)
   }
+  // Another tab may sign out or change accounts. Never keep showing that
+  // account's learning copy once the shared session is gone.
+  window.addEventListener('storage',e=>{
+    if(e.key!==sessionKey||!store.member)return
+    if(JSON.parse(e.newValue)?.user?.id===store.member.uid)return
+    store.clear()
+    location.reload()
+  })
   if(store.member){
     await init()
     if(store.member.dirty)update('pending')
@@ -214,8 +266,12 @@ async function start(){
     })
     client.onAuthStateChange(event=>{if(event==='SIGNED_OUT'&&store.member)update('expired')})
     const {data,error}=await client.getSession()
-    if(error||data?.session?.user.id!==store.member.uid){update('expired');return}
+    if(error||data?.session?.user.id!==store.member.uid){
+      if(!store.member.dirty){store.clear();location.reload();return}
+      update('expired');return
+    }
     if(store.member.dirty)sync.schedule()
+    mountHistory(store,()=>perform(recoverGuest),extraGuest)
     return
   }
   if(!onBasic&&(code||denied)){
@@ -225,6 +281,24 @@ async function start(){
       if(denied){github.cancel();throw Error('denied')}
       await activate(await github.finish(code))
     })
+  }else if(localStorage.getItem(sessionKey)){
+    // Only the main classroom has the complete progress validator.
+    if(onBasic){location.replace(new URL('./?account=resume-basic',url));return}
+    entry.querySelector('span').textContent=tr('恢复中…','Loading…')
+    const main=document.querySelector('main')
+    main.inert=true
+    main.classList.add('restoring')
+    await perform(async()=>{
+      await init()
+      const {data,error}=await client.getSession()
+      const user=data?.session?.user
+      if(error||!user?.id||user.app_metadata?.provider!=='github')throw Error('expired')
+      const context={basic:flow==='resume-basic',hash:url.hash,caseNumber:url.searchParams.get('case')}
+      await activate({user,context},true)
+    })
+    main.classList.remove('restoring')
+    main.inert=false
+    update()
   }else if(flow)show('login')
 }
-start().catch(()=>{if(store.member)update('offline')})
+start().catch(()=>{if(store.member)update('offline')}).finally(()=>store.allowGuest())

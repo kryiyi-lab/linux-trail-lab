@@ -14,7 +14,11 @@ const Backup=(()=>{
     Object.keys(x).every(k=>Object.hasOwn(rules,k)&&rules[k](x[k]))
   const evidence=fields({label:text,cmd:text,text},['label','cmd','text'])
   const history=fields({date:uint,elapsed:uint,started:uint,hints:uint,mistakes:uint,solo:bool,mastered:bool,evidence:arrayOf(evidence,10)},['date','hints','mistakes','evidence'])
-  const progress=fields({history:arrayOf(history,5),passed:bool,independent:bool,streak:n=>uint(n)&&n<=3,due:uint,
+  const checkpoint=fields({
+    trace:unique(uint,10),evidence:arrayOf(evidence,10),hints:uint,mistakes:uint,started:uint,
+    solo:bool,exam:bool,gatePassed:bool,repaired:bool
+  },['trace','evidence','hints','mistakes','started','solo','exam','gatePassed','repaired'])
+  const progress=fields({checkpoint,history:arrayOf(history,5),passed:bool,independent:bool,streak:n=>uint(n)&&n<=3,due:uint,
     answer:text,rubric:x=>arrayOf(bool,4)(x)&&x.length===4,retry:x=>['现场判断','处置决策'].includes(x)})
   const script=fields({passed:bool,independent:bool,best:text,draft:text,help:bool,attempts:uint})
   function pin(key){

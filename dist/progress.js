@@ -90,6 +90,13 @@ function startLab(){
     openCase(requested)
     return
   }
+  if(typeof LearningStore!=='undefined'&&LearningStore.member){
+    const current=saved.current
+    const recent=cases.map((_,i)=>i).filter(i=>saved[i]?.checkpoint||saved[i]?.passed)
+      .sort((a,b)=>(saved[b].checkpoint?.started||latest(b)?.date||0)-(saved[a].checkpoint?.started||latest(a)?.date||0))
+    openCase(Number.isInteger(current)&&cases[current]?current:recent[0]??0,false)
+    return
+  }
   // Landing on the first case must not overwrite the last exercise.
   openCase(0,false)
   const last=saved.current

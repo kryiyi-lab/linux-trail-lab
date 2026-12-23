@@ -72,3 +72,16 @@ test('session storage keeps only Supabase credentials and leaves PKCE state inta
   adapter.removeItem('session')
   assert.equal(storage.getItem('session'),null)
 })
+test('only the Supabase session survives reopening, not the tab-specific OAuth verifier',t=>{
+  const {storage:tab}=fixture(t)
+  const persistent=new Map()
+  const local={getItem:k=>persistent.get(k),setItem:(k,v)=>persistent.set(k,v),removeItem:k=>persistent.delete(k)}
+  const first=sessionStore(tab,'session',local)
+  first.setItem('session',JSON.stringify({user:{id:'a'},provider_token:'discard'}))
+  first.setItem('verifier','only here')
+  const second=sessionStore({getItem:()=>null},'session',local)
+  assert.deepEqual(JSON.parse(second.getItem('session')),{user:{id:'a'}})
+  assert.equal(second.getItem('verifier'),null)
+  second.removeItem('session')
+  assert.equal(first.getItem('session'),undefined)
+})

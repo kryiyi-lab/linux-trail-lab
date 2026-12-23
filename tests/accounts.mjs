@@ -12,7 +12,7 @@ function storage(){
   return {getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)}
 }
 function setup(){
-  const context={localStorage:storage(),sessionStorage:storage(),trailAccountConfig:config,window:{dispatchEvent(){}},Event}
+  const context={localStorage:storage(),sessionStorage:storage(),trailAccountConfig:config,window:{dispatchEvent(){}},Event,crypto}
   const open=()=>runInNewContext(read('learning-store.js')+';LearningStore',{...context})
   const store=open()
   store.guest.setItem('opsTrail','{"current":3}')
@@ -82,4 +82,25 @@ test('a legacy email snapshot does not open as a GitHub account',()=>{
   store.store({...store.member,provider:'email'})
   assert.equal(open().member,null)
   assert.equal(open().current.getItem('opsTrail'),'{"current":3}')
+})
+test('closing the tab preserves pending work only for the original user until acknowledged',async()=>{
+  const {store,open}=setup()
+  store.current.setItem('opsTrail','{"current":8}')
+  store.clear()
+  const next=open()
+  assert.equal(next.member,null)
+  assert.equal(next.draft('other'),null)
+  assert.equal(next.draft('learner').payload.ops.current,8)
+  next.store(next.draft('learner'))
+  const sync=createSync(next,{write:async()=>2},()=>{})
+  assert.equal(await sync.flush(),true)
+  assert.equal(next.draft('learner'),null)
+  assert.equal(next.guest.getItem('opsTrail'),'{"current":3}')
+})
+test('an older tab acknowledging its own write cannot clear newer unsent changes',()=>{
+  const {store,open}=setup()
+  const second=open()
+  second.current.setItem('opsTrail','{"current":6}')
+  store.store({...store.member,dirty:false,revision:2})
+  assert.equal(store.draft('learner').payload.ops.current,6)
 })

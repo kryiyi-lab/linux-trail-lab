@@ -59,3 +59,9 @@ assert.equal(store.unrelated,'keep')
 console.log('Checked all 36 commands, 20 daily questions, calendar rotation, search, backup validation and rollback.')
 assert.equal(readFileSync(new URL('../docs/commands.md',import.meta.url),'utf8'),commandGuide(),
   'Regenerate the GitHub reference with node scripts/command-guide.mjs')
+const interrupted=structuredClone(data)
+interrupted.ops[1]={checkpoint:{trace:[0],evidence:data.ops[0].history[0].evidence,hints:0,mistakes:0,
+  started:123,solo:false,exam:false,gatePassed:false,repaired:false}}
+assert.equal(Backup.parse(JSON.stringify(interrupted)).ops[1].checkpoint.trace[0],0)
+interrupted.ops[1].checkpoint.trace=['invalid']
+assert.throws(()=>Backup.parse(JSON.stringify(interrupted)))

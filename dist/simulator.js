@@ -51,6 +51,7 @@ function simulate(index=0){
  d.knobs.forEach(([name,min,max,step,value,unit],i)=>{
    const label=document.createElement('label')
    label.innerHTML=`<span class=row>${name}<b></b></span><input aria-label="${name}" type="range" min="${min}" max="${max}" step="${step}" value="${value}">`
+   if(saved.plans[index])label.querySelector('input').value=saved.plans[index][i]
    $('knobs').append(label)
  })
  const inputs=[...$('knobs').querySelectorAll('input')]

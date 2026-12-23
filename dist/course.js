@@ -61,7 +61,7 @@ function goCase(j,exam=false){
   if(location.search.includes('case=')){
     const url=new URL(location.href);url.searchParams.delete('case');history.replaceState(null,'',url)
   }
-  openCase(j)
+  openCase(j,true,!exam)
   if(location.hash!=='#lab')location.hash='lab'
   else scrollTo(0,0)
 }
@@ -71,14 +71,40 @@ function randomCase(){
   goCase(choices[Math.floor(Math.random()*choices.length)],true)
 }
 const term=createTerminal(onCommand,t=>feedback.textContent=t)
-function restartCase(){openCase(id)}
+function restartCase(){openCase(id,true,false)}
 function rememberCase(){
   $('resumeCase').hidden=true
   if(saved.current===id)return
   saved.current=id
   persist()
 }
-function openCase(i,remember=true){
+function saveCheckpoint(){
+  if(stage===3)return
+  saved[id].checkpoint={...runInfo,trace:[...trace],evidence:[...runInfo.evidence],
+    exam:mode.checked,gatePassed,repaired:stage===2}
+  persist()
+}
+// Rebuild the exercise from validated evidence. Never execute saved commands.
+function resumeCheckpoint(){
+  const cp=saved[id].checkpoint
+  if(!cp||!Array.isArray(cp.trace)||!Array.isArray(cp.evidence)||
+    cp.trace.length!==cp.evidence.length||new Set(cp.trace).size!==cp.trace.length||
+    !cp.trace.every(n=>Number.isInteger(n)&&n>=0&&n<C[8].length))return
+  trace=[...cp.trace]
+  mode.checked=cp.exam
+  Object.assign(runInfo,{started:cp.started,hints:cp.hints,mistakes:cp.mistakes,solo:cp.solo})
+  trace.forEach((n,i)=>{
+    const item=cp.evidence[i],task=C[8][n]
+    addEvidence(task[0],item.cmd,item.text,task[3])
+  })
+  step=C[8].findIndex((_,i)=>!trace.includes(i))
+  if(step<0){
+    gatePassed=cp.gatePassed
+    stage=cp.repaired?2:1
+  }
+  coach.textContent='已恢复上次练习的步骤和证据。模拟终端已重新初始化。'
+}
+function openCase(i,remember=true,resume=true){
   id=i;C=cases[i];stage=step=0;hintIndex=0;trace=[];saved[id]??={};gatePassed=false
   runInfo={hints:0,mistakes:0,solo:mode.checked,started:Date.now(),evidence:[]}
   if(remember)rememberCase()
@@ -89,7 +115,16 @@ function openCase(i,remember=true){
   pin.dataset.pin=key;pin.textContent=FieldGuide.pinLabel(key)
   pin.setAttribute('aria-pressed',saved.study?.pins.includes(key)??false)
   pin.onclick=()=>FieldGuide.flip(key)
-  concept(i);menuDraw();render();term.init(i)
+  if(resume){
+    const entry=saved[id],last=entry.history?.at(-1)
+    if(entry.checkpoint)resumeCheckpoint()
+    else if(entry.passed&&last&&LearningStore.member){
+      stage=3
+      for(const e of last.evidence)addEvidence(e.label,e.cmd,e.text,'')
+    }
+  }
+  else if(saved[id].checkpoint||saved[id].passed)saveCheckpoint()
+  concept(i);menuDraw();render();term.init(i,false,stage)
 }
 function action(){return stage===0?C[8][step]:[checks[id],...C[12]]}
 function renderMetric(){
@@ -103,7 +138,7 @@ function renderMetric(){
 function noteMistake(kind){
   runInfo.mistakes++
   saved[id].retry=kind
-  persist()
+  saveCheckpoint()
 }
 function calculate(){
  const [q,correct,explain]=prompts[id]
@@ -117,7 +152,7 @@ function calculate(){
      noteMistake('现场判断');$('formula').textContent=mode.checked?'结果不对，重新检查统计口径。':'再算一下。'+explain
      x.select();return
    }
-   gatePassed=true;coach.textContent='✓ 计算正确。'+explain;render()
+   gatePassed=true;saveCheckpoint();coach.textContent='✓ 计算正确。'+explain;render()
  }
 }
 function afterPass(){
@@ -126,6 +161,7 @@ function afterPass(){
   const streak=mastered?Math.min(3,previous+1):0
   const record={...runInfo,date:Date.now(),elapsed:Math.round((Date.now()-runInfo.started)/1000),mastered}
   if(mastered)delete entry.retry
+  delete entry.checkpoint
   entry.passed=true;entry.independent=entry.independent||mastered
   entry.streak=streak;entry.history=[...(entry.history||[]),record].slice(-5)
   entry.due=Date.now()+[1,1,3,7][streak]*86400000
@@ -145,7 +181,7 @@ function render(){
     if(!mode.checked){
       const group=task.querySelector('.levels')
       ;['查什么','拆参数','看示例'].forEach((name,i)=>{
-        let b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(hintIndex===i));b.onclick=()=>{hintIndex=hintIndex===i?-1:i;if(hintIndex===2)runInfo.hints++;render()};group.append(b)
+        let b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(hintIndex===i));b.onclick=()=>{hintIndex=hintIndex===i?-1:i;if(hintIndex===2){runInfo.hints++;saveCheckpoint()}render()};group.append(b)
       })
       const help=tips[id][stage===2?C[8].length:step]
       const cue=$('cue')
@@ -188,7 +224,7 @@ function render(){
 function advance(){if(id===cases.length-1)location.hash='stats';else goCase(id+1,mode.checked)}
 function choose(i,b){
   if(i!==C[10]){noteMistake('处置决策');feedback.textContent='再想一下。'+C[11][i];b.disabled=true;return}
-  term.repair(()=>{stage=2;hintIndex=0;feedback.textContent='';coach.textContent='已执行变更。用相同口径复测，确认故障是否消失。';render();term.focus()})
+  term.repair(()=>{stage=2;saveCheckpoint();hintIndex=0;feedback.textContent='';coach.textContent='已执行变更。用相同口径复测，确认故障是否消失。';render();term.focus()})
 }
 function addEvidence(label,cmd,text,meaning){
   runInfo.evidence.push({label,cmd:cmd.slice(0,500),text:text.slice(0,850)})
@@ -215,6 +251,7 @@ function onCommand(d,s){
       coach.textContent=mode.checked?'✓ 已记录证据 · '+t[0]:'✓ '+t[3]
       step=C[8].findIndex((_,i)=>!trace.includes(i))
       if(step<0)stage=1
+      saveCheckpoint()
       hintIndex=0;render();return
     }
   }else if(stage===2&&d.hits.includes('verified')){
@@ -233,5 +270,6 @@ function onCommand(d,s){
 mode.onchange=()=>{
   if(!mode.checked)runInfo.solo=false
   if(mode.checked&&stage===0&&!trace.length&&!runInfo.hints)runInfo.solo=true
+  if(saved[id].checkpoint)saveCheckpoint()
   hintIndex=0;coach.textContent=feedback.textContent='';render()
 }
