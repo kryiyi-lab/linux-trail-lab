@@ -3,7 +3,7 @@
 export function destination(root,context){
   const next=new URL(context.basic?'basic.html':'./',root)
   if(!context.basic){
-    if(/^#(?:lab|code|stats|sim|handbook(?:\/[a-z0-9_-]+){0,2})$/i.test(context.hash))next.hash=context.hash
+    if(/^#(?:lab|code|stats|sim|rotation|handbook(?:\/[a-z0-9_-]+){0,2})$/i.test(context.hash))next.hash=context.hash
     if(/^[1-9]\d?$/.test(context.caseNumber))next.searchParams.set('case',context.caseNumber)
   }
   return next

@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="terminal.css"><link rel="stylesheet" href="practice.css"><link rel="stylesheet" href="play-link.css"><link rel="stylesheet" href="handbook.css">
 <link rel="stylesheet" href="language.css">
 <script src="english.js"></script><script src="language.js"></script>
-<link rel="stylesheet" href="accounts.css">
+<link rel="stylesheet" href="accounts.css"><link rel="stylesheet" href="rotation.css">
 <script src="account-config.js"></script><script src="learning-store.js"></script>
 <script type="module" src="accounts.js"></script>
 <header><nav><b class=logo><i>&gt;_</i>Linux 小径</b>
@@ -22,6 +22,7 @@
 <dialog id="trailDialog" translate="no" aria-labelledby="accountHeading"></dialog>
 <main>
 <div id=banner><canvas id=art height=84></canvas><small id=badge>ON CALL　 /　 生产实战</small><h1 id=pageTitle>运维开发与 Web 安全</h1><p id=lead>20 张工单，从告警排查到恢复验收。</p></div>
+<div id="rotation" hidden translate="no"></div>
 <div id=lab>
 <button id="resumeCase" hidden></button>
 <div class=grid><aside id=menu></aside><section>
@@ -48,5 +49,5 @@
 <dialog id=book><div class=row><h2>我的交接本</h2><button onclick="book.close()">关闭 ×</button></div><div id=deck></div><button class=primary onclick="saveNotes()">导出演练记录</button></dialog>
 <script src="cases.js"></script><script src="terminal.js"></script><script src="coach.js"></script>
 <script src="landscape.js"></script><script src="scenarios.js"></script><script src="problems.js"></script><script src="brief.js"></script><script src="course.js"></script><script src="workshop.js"></script><script src="simulator.js"></script><script src="command-cards.js"></script><script src="field-data.js"></script><script src="handbook.js"></script>
-<script src="backup.js"></script><script src="progress.js"></script>
+<script src="rotation-model.js"></script><script src="rotation.js"></script><script src="backup.js"></script><script src="progress.js"></script>
 </html>

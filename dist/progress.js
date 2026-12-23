@@ -41,6 +41,7 @@ function saveNotes(){
  })
  challenges.forEach((c,i)=>{let e=saved.code?.[i];if(e?.passed)rows.push('## 脚本 · '+c.name,c.brief,'    '+e.best.replaceAll('\n','\n    '))})
  drills.forEach((d,i)=>{const p=saved.plans?.[i];if(p)rows.push('## 推演 · '+d.name,d.target,d.knobs.map(([n,,,,,u],k)=>n+' '+p[k]+u).join('，'),d.model(p).map(([n,v,m,u])=>n+' '+v+' / '+m+u).join('，'))})
+ if(saved[0]?.rotation?.done)rows.push('    '+Rotation.report().replaceAll('\n','\n    '))
  textFile(language.t('Linux值班演练.md'),rows.map(row=>row.startsWith('    ')?row:language.t(row)).join('\n\n'))
 }
 function dashboard(){
@@ -60,12 +61,21 @@ function dashboard(){
  <section class="fg-backup"><div><h2>我的学习记录</h2><p><a href="#handbook/saved">收藏 ${saved.study.pins.length} 项 · 错题 ${FieldGuide.mistakes().length} 项 →</a></p></div><div class="fg-buttons"><button class="light" id="fgBackup">备份进度</button><button class="light" id="fgRestore">导入备份</button></div><p class="note">备份包含课程进度、演练命令与输出、脚本草稿、面试回答与手册记录，不含自由终端文件。请妥善保管。</p><p id="fgImportStatus" role="status"></p></section>
  <section class="historyPanel"><h2>复盘与面试</h2><p>用自己的话说明影响、证据、处置和回退条件。选择下方的工单查看上一次通过记录。</p><div id="prior"></div></section>`
  Backup.mount()
+ const follow=document.createElement('a')
+ follow.className='rotLink'
+ follow.href='#rotation'
+ follow.textContent='工单 01 · 日志轮转与告警 →'
+ report.prepend(follow)
  const done=ids.filter(i=>saved[i]?.passed).sort((a,b)=>(latest(b)?.date||0)-(latest(a)?.date||0))
  if(!done.length)$('prior').textContent='完成第一张工单后，这里会出现你的实际命令和验收记录。'
  for(const i of done)evidenceBlock($('prior'),i)
 }
 function openChallenge(i){challengeId=i;if(location.hash==='#code')workshop(i);else location.hash='code'}
 function route(){
+ if(typeof Rotation!=='undefined'){
+   if(location.hash==='#rotation'){Rotation.open();return}
+   Rotation.close()
+ }
  const tab=/^#handbook(?:\/|$)/.test(location.hash)?'handbook':location.hash==='#sim'?'sim':location.hash==='#code'?'code':location.hash==='#stats'?'stats':'lab'
  for(const section of ['lab','code','sim','handbook','stats']){
    $(section).hidden=section!==tab

@@ -129,7 +129,7 @@ function guestCopy(){
   try{snapshot=Backup.parse(JSON.stringify(store.snapshot()))}catch{return null}
   const {ops,lessons,lesson}=snapshot
   const study=ops.study
-  const progress=lessons.length||lesson||ops.current||Object.values(ops).some(x=>x?.passed||x?.answer||x?.retry||x?.checkpoint)||
+  const progress=lessons.length||lesson||ops.current||Object.values(ops).some(x=>x?.passed||x?.answer||x?.retry||x?.checkpoint||x?.rotation)||
     Object.keys(ops.code||{}).length||Object.keys(ops.plans||{}).length||
     (study&&Object.values(study).some(list=>Object.keys(list).length))
   if(!progress)return null

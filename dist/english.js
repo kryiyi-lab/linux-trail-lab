@@ -1,5 +1,11 @@
 // Original Chinese copy → English UI and course text. Keep command strings and file paths literal.
 const englishCopy = {
+  "工单 01 · 日志轮转与告警 →": "Case 01 · Rotation and alerts →",
+  "第二阶段 · 日志轮转与告警 →": "Part 2 · Rotation and alerts →",
+  "✓ 已完成 · 查看治理复盘 →": "✓ Completed · Review prevention work →",
+  "日志轮转与告警": "Log rotation and alerts",
+  "工单 01 · 预防复发": "Case 01 · Prevent a recurrence",
+  "修复轮转策略，验证磁盘与服务告警。": "Fix rotation and test disk and service alerts.",
   "请先在账号面板处理未同步的修改。": "Resolve unsaved changes in Account first.",
   "Linux 小径 · 运维开发与 Web 安全": "Linux Trail Lab · SRE and Web Security",
   "Linux 小径": "Linux Trail",

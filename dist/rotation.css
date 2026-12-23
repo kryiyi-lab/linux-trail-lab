@@ -1,0 +1,51 @@
+.rotLink{display:block;width:fit-content;margin:11px 0;color:#963c12;font-size:14px;font-weight:650;text-underline-offset:4px}
+#task .rotLink{border-radius:9px;background:#26394c;color:#fff;padding:10px 15px;text-decoration:none}
+body:has(#rotation:not([hidden])) #trailHistory{display:none}
+#rotation{display:grid;grid-template-columns:255px minmax(0,1fr);gap:18px;align-items:start;scroll-margin-top:90px}
+#rotation>*{min-width:0}
+#rotation .rotHead{display:flex;justify-content:space-between;font:700 14px/1.6 ui-monospace,monospace;color:var(--accent)}
+#rotation aside a{display:block;margin-top:18px;color:#963c12}
+#rotation small{display:block;color:#626662;font:13px/1.6 system-ui;margin:10px 0;letter-spacing:0}
+#rotNav{display:grid;gap:6px;margin:14px 0}
+#rotNav button,#rotation .rotOption{display:block;width:100%;text-align:left;background:#f6f4ee;padding:10px 12px;font-weight:600}
+#rotNav button span+span{margin-left:9px}
+#rotNav .rotShort{display:none}
+#rotNav button[aria-current=step],#rotation .rotOption:hover{background:#ffead7;color:#923809}
+#rotNav button:disabled{color:#686d69;opacity:1;cursor:default;background:none}
+#rotation h2{margin:0;font-size:22px;outline:0}
+#rotation :is(h2,label,button,p,summary,small){overflow-wrap:anywhere}
+#rotation label{display:block;font-size:14px;font-weight:650;margin-top:12px}
+#rotation textarea:not(#line),#rotation pre:not(#terminal pre){display:block;margin:8px 0;width:100%;border-radius:11px;padding:14px;background:#192736;color:#e8f3ec;border:1px solid #2b3e54;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;font:14px/1.5 ui-monospace,monospace}
+#rotation textarea[id^=rotNote]{background:#fff;color:#24303c;border-color:#bfbcb0;font:15px/1.6 system-ui}
+#rotation .rotChips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+#rotation .rotChips button{background:#ecefe9;color:#234c3e;font:600 13px/1.5 monospace;text-align:left;max-width:100%}
+#rotation .rotChips button:hover{background:#d9eadf}
+#rotation select{font:inherit;margin:0 10px;padding:6px;border-radius:8px}
+#rotation .rotProof{white-space:pre-line;color:#226246}
+#rotation .rotOption{margin:6px 0}
+#rotation .rotHint{font-size:14px;margin:12px 0}
+#rotation .rotHint summary{color:#93421d;cursor:pointer;font-weight:600}
+#rotation .rotRun{padding:11px 14px;background:#26394c;color:white;font-weight:650;margin:7px 0}
+#rotation .rotRun:hover{background:#354e66}
+#rotation .rotGood,#rotation .rotBad{padding:12px 14px;border-radius:10px;line-height:1.6}
+#rotation .rotGood{background:#e3f4eb;color:#1a624b}
+#rotation .rotBad{background:#ffecdb;color:#903418}
+#rotation :focus-visible{outline:3px solid #df702d;outline-offset:3px}
+#rotChart:not(:empty){padding-top:15px}
+#rotChart table{width:100%;font-size:14px;border-collapse:collapse;text-align:right}
+#rotChart td{padding:7px 3px;border-bottom:1px solid #e7e1d8}
+#rotChart td:first-child{text-align:left}
+#rotChart tr:last-child{font-weight:650;color:#23604c}
+#rotChart .rotBars{display:flex;height:105px;align-items:flex-end;gap:4px;border-bottom:1px solid #938574}
+#rotChart .rotBars span{flex:1;background:#ed915a;border-radius:3px 3px 0 0}
+#rotChart .rotBars .rotated{background:#2e8868}
+@media(max-width:850px){
+ #rotation{grid-template-columns:100%;gap:12px;scroll-margin-top:115px}
+ #rotation aside{order:0;position:static;display:block;width:auto;max-height:none;padding:13px}
+ #rotation aside a,#rotation aside small{margin:5px 0}
+ #rotNav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:5px 0}
+ #rotNav button{font-size:12px;text-align:center;padding:6px 2px;white-space:normal}
+ #rotNav button span,#rotNav button .rotShort{display:block;margin:0;line-height:1.55}
+ #rotNav button .rotLong{display:none}
+ #rotChart table{font-size:12px}
+}

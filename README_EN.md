@@ -24,6 +24,8 @@ Open [incident 1](https://kryiyi-lab.github.io/linux-trail-lab/?lang=en&case=1) 
 
 [![Terminal recording of the first incident. Disk usage falls from 98% to 63% after the operator moves a verified archive.](docs/images/disk.gif)](https://kryiyi-lab.github.io/linux-trail-lab/?lang=en&case=1)
 
+[Part 2 · Rotation and alerts](https://kryiyi-lab.github.io/linux-trail-lab/?lang=en#rotation). Diagnose a successful timer that leaves oversized logs, edit logrotate and systemd settings, compare 24 hours of growth, test Prometheus alerts and export a Markdown handoff. The browser simulates changes and validates the directives used in the exercise.
+
 ## Choose a lab
 
 | Track | Practice | Question to investigate |

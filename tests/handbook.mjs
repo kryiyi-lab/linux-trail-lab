@@ -65,3 +65,8 @@ interrupted.ops[1]={checkpoint:{trace:[0],evidence:data.ops[0].history[0].eviden
 assert.equal(Backup.parse(JSON.stringify(interrupted)).ops[1].checkpoint.trace[0],0)
 interrupted.ops[1].checkpoint.trace=['invalid']
 assert.throws(()=>Backup.parse(JSON.stringify(interrupted)))
+const followUp=structuredClone(data)
+followUp.ops[0].rotation={step:1,passed:1,seen:7,config:'daily',timer:'',threshold:90,minutes:2,drill:0,notes:['','',''],done:false}
+assert.equal(Backup.parse(JSON.stringify(followUp)).ops[0].rotation.config,'daily')
+followUp.ops[0].rotation.step=8
+assert.throws(()=>Backup.parse(JSON.stringify(followUp)))

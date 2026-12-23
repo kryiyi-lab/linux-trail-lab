@@ -25,7 +25,7 @@ export function mountHistory(store,importGuest,hasGuest){
     return item
   }
   function casesFor(ops){
-    return Object.keys(ops).filter(k=>/^\d+$/.test(k)&&(Object.keys(ops[k]).length||Number(k)===ops.current))
+    return Object.keys(ops).filter(k=>/^\d+$/.test(k)&&(Object.keys(ops[k]).some(field=>field!=='rotation')||Number(k)===ops.current))
       .map(Number).sort((a,b)=>Number(b===ops.current)-Number(a===ops.current)||
         (ops[b].checkpoint?.started||ops[b].history?.at(-1)?.date||0)-(ops[a].checkpoint?.started||ops[a].history?.at(-1)?.date||0))
   }
@@ -46,6 +46,10 @@ export function mountHistory(store,importGuest,hasGuest){
       return
     }
     if(hasGuest())row(tr('补入游客记录','Import guest progress'),tr('本机还有其他练习','More practice on this device'),importGuest)
+    if(ops[0]?.rotation){
+      const r=ops[0].rotation
+      row(tr('01　日志轮转与告警','01　Rotation and alerts'),r.done?tr('✓ 已完成','✓ Completed'):r.passed+' / 5',()=>{location.hash='rotation'})
+    }
     for(const i of ids){
       const item=ops[i],cp=item.checkpoint,task=cases[i]
       const state=cp?.repaired?tr('待验收','Verify change'):

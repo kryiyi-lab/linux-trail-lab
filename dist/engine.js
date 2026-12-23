@@ -60,7 +60,7 @@ export class Lab {
       '/etc/resolv.conf':'nameserver 127.0.0.53\n',
       '/proc/meminfo':'MemTotal:        8388608 kB\nMemFree:         5242880 kB\nMemAvailable:    6291456 kB\n',
       '/proc/cpuinfo':Array.from({length:4},(_,i)=>'processor : '+i+'\nmodel name : Virtual CPU\ncpu cores : 4\n').join('\n'),
-      '/var/log/syslog':'May 10 01:01 systemd[1]: Started logrotate.service\nMay 10 01:02 backup: completed\nMay 10 01:03 agent: health check OK\n',
+      '/var/log/syslog':'May 10 00:00 systemd[1]: Started logrotate.service\nMay 10 01:02 backup: completed\nMay 10 01:03 agent: health check OK\n',
       '/var/log/nginx/error.log':id===1?'09:03 nginx started\n09:04 connect() failed (111: Connection refused)\nupstream: http://127.0.0.1:8080/pay\n':'nginx started\n',
       '/var/log/nginx/access.log':'127.0.0.1 GET / 200\n127.0.0.1 GET /pay/health '+(id===1?'502':'200')+'\n',
       '/etc/nginx/nginx.conf':'events {}\nhttp { server { listen 80; location /pay/ { proxy_pass http://127.0.0.1:'+(id===1?8080:8081)+'/; } } }\n',
@@ -71,6 +71,10 @@ export class Lab {
       [h+'/Documents/guide.txt']:'Welcome to Linux!\n'
     }
     if(id===0) files[dbLog+'/access.log.1']='May 01 POST /orders 201\n'
+    if(id===0)Object.assign(files,{
+      '/etc/logrotate.d/orders':'/var/log/orders/access.log {\n    monthly\n    rotate 12\n    nocompress\n    missingok\n    notifempty\n}\n',
+      '/lib/systemd/system/logrotate.timer':'[Timer]\nOnCalendar=daily\nPersistent=true\n'
+    })
     if(id===4) Object.assign(files,{[h+'/backup.sh']:backup,[h+'/backup.log']:'pg_dump: connection failed\nOK\n',[h+'/verify.sh']:'#!/bin/bash\necho "校验未通过：失败时脚本仍返回成功"\nexit 1\n'})
     if(id===5) Object.assign(files,{[h+'/checkout.log']:generate(false),[h+'/check-release.sh']:'#!/bin/bash\necho "v2 仍在接收流量，错误率超标"\nexit 1\n'})
     if(this.mission){
@@ -250,6 +254,15 @@ export class Lab {
       case 'nginx':return h('t')||h('T')?ok('nginx: configuration file /etc/nginx/nginx.conf test is successful'+(h('T')?'\n'+await this.bash.readFile('/etc/nginx/nginx.conf'):'')):err('请在决策区执行变更，终端支持 nginx -t 和 nginx -T。')
       case 'systemctl':{
         let op=a.find(x=>!x.startsWith('-')),svc=a.find(x=>/^(dispatch|nginx|pay-api)(\.service)?$/.test(x))?.split('.')[0]
+        if(this.id===0){
+          if(op==='list-timers'&&(!a[1]||a.includes('logrotate.timer')||a[1].startsWith('-')))return ok('NEXT          LAST          UNIT              ACTIVATES\nMay 11 00:00  May 10 00:00  logrotate.timer   logrotate.service')
+          if(a.includes('logrotate.timer')){
+            if(op==='cat')return ok(await this.bash.readFile('/lib/systemd/system/logrotate.timer'))
+            if(op==='status')return ok('logrotate.timer\n  Active: active (waiting)\n  Trigger: May 11 00:00\n  OnCalendar=daily')
+            if(op==='is-active')return ok('active')
+          }
+          if(op==='status'&&a.includes('logrotate.service'))return ok('logrotate.service\n  Active: inactive (dead)\n  status=0/SUCCESS')
+        }
         if(!op||op==='list-units'||op==='--failed')return ok('UNIT                 LOAD    ACTIVE\nnginx.service        loaded  active\npay-api.service      loaded  active\ndispatch.service     loaded  '+(bad(2)?'failed':'active'))
         if(!svc)return err('Unit not found. 试试 systemctl list-units',4)
         let failed=svc==='dispatch'&&bad(2)
@@ -261,6 +274,7 @@ export class Lab {
       }
       case 'journalctl':{
         let svc=(a.includes('-u')?arg(a,'-u'):a.find(x=>x.startsWith('--unit='))?.slice(7))?.replace(/\.service$/,'')
+        if(this.id===0&&svc==='logrotate')return ok('May 01 00:00 logrotate: rotated /var/log/orders/access.log\nMay 10 00:00 systemd: Finished logrotate.service (status=0/SUCCESS)')
         let lines=svc==='dispatch'?['systemd: Starting dispatch.service',bad(2)?'dispatch[402]: open /etc/dispatch/app.yml: permission denied':'dispatch[541]: ready']:svc==='nginx'?(await this.bash.readFile('/var/log/nginx/error.log')).trim().split('\n'):svc?['-- No entries --']:(await this.bash.readFile('/var/log/syslog')).trim().split('\n')
         return ok(lines.slice(-Number(a.includes('-n')?arg(a,'-n'):100)).join('\n'))
       }

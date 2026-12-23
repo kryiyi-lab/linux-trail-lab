@@ -24,6 +24,8 @@
 
 [![第 1 题终端实录。依次检查分区、目录和日志，按策略移走已校验的归档副本，再次检查，使用率从 98% 降至 63%](docs/images/disk.gif)](https://kryiyi-lab.github.io/linux-trail-lab/?case=1)
 
+[接着做第二阶段 · 日志轮转与告警](https://kryiyi-lab.github.io/linux-trail-lab/#rotation)。先查明为什么定时器执行成功却没有及时轮转，再编写 logrotate 策略和 systemd 定时器配置，对比 24 小时的日志增长。配置两条 Prometheus 告警，模拟失败与恢复，最后导出 Markdown 复盘。所有变更只作用于浏览器演练，配置校验仅覆盖本题涉及的指令。
+
 ## 学习账号
 
 [使用 GitHub 登录](https://kryiyi-lab.github.io/linux-trail-lab/?account=login) 后可在不同设备上继续学习。也可以直接以游客身份完成全部课程。游客记录默认留在本机，首次授权时自动创建学习账号，仅在云端为空时才会询问是否复制本机学习记录。同一浏览器会记住登录，共享设备上请用完退出。登录后「我的练习」自动展示已保存的工单、证据、回答、基础课和脚本记录。可选「补入游客记录」找回本机练习。[账号与同步说明](docs/accounts.md)

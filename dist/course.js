@@ -168,6 +168,7 @@ function afterPass(){
   persist()
 }
 function render(){
+  Rotation.entry()
   $('concept').hidden=mode.checked&&stage!==3
   renderMetric()
   steps.innerHTML=['查证据','做决策','验恢复','写复盘'].map((v,i)=>'<span class="'+(i===stage?'on':i<stage?'pass':'')+'">'+(i+1)+'　'+v+'</span>').join('')
@@ -200,6 +201,7 @@ function render(){
     task.innerHTML='<b>证据已集齐。你会选择哪种处理方案？</b>'+C[9].map((x,i)=>'<button class=pick onclick="choose('+i+',this)">'+('ABC'[i])+'　'+x+'</button>').join('')
   }else{
     task.innerHTML='<b id=statusline>✓ 工单已恢复　'+C[5]+' → '+C[6]+'</b>'+C[13]
+    if(id===0)task.append(Rotation.link())
     if(!review.children.length){
       review.innerHTML='<h3>面试官追问</h3><p>'+C[14]+'</p><textarea id=answer rows=3 placeholder="先说说你的判断，再展开参考回答。"></textarea><small id=note>自动保存到交接本</small><details><summary>对照参考回答</summary><p>'+C[15]+'</p></details><button class=primary onclick="advance()">'+(id===cases.length-1?'查看复盘':'下一张工单')+'</button>'
       const result=saved[id].history.at(-1)
@@ -237,6 +239,7 @@ function addEvidence(label,cmd,text,meaning){
   panel.prepend(d)
 }
 function onCommand(d,s){
+  if(Rotation.active){Rotation.inspect(d);return}
   rememberCase()
   feedback.textContent=''
   if(stage===0){
