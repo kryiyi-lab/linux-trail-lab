@@ -10,7 +10,10 @@ test('INC-101 keeps the pre-change policy, timer and last run inspectable after 
   await lab.repair()
   const result=async cmd=>(await lab.execute(cmd)).stdout
   assert.equal((await result('cat /etc/logrotate.d/orders')).trim(),rotation.old)
-  assert.match(await result('systemctl status logrotate.timer'),/active \(waiting\)[\s\S]*OnCalendar=daily/)
+  const status=await result('systemctl status logrotate.timer')
+  assert.match(status,/Loaded: loaded \(\/lib\/systemd\/system\/logrotate\.timer; enabled/)
+  assert.match(status,/active \(waiting\)[\s\S]*Trigger: May 11 00:00[\s\S]*logrotate\.service/)
+  assert.doesNotMatch(status,/OnCalendar=/)
   assert.match(await result('systemctl list-timers logrotate.timer'),/logrotate.timer/)
   assert.match(await result('journalctl -u logrotate.service'),/status=0\/SUCCESS/)
   assert.match(await result('df -h /'),/63%/)
@@ -63,8 +66,53 @@ test('follow-up credits real readings in any order, only after recovery and on s
   await check('journalctl --unit=logrotate.service',[2])
   await check('systemctl status logrotate.service',[2])
   await check('systemctl list-timers',[1])
-  await check('systemctl cat logrotate.timer',[1])
+  await check('systemctl status logrotate.timer',[1])
+  await check('systemctl cat logrotate.timer',[3])
+  await check('systemctl show -p FragmentPath logrotate.timer',[])
+  await check('cat /lib/systemd/system/logrotate.timer',[3])
+  await check('systemctl status logrotate.timer | grep Loaded',[])
+  await check('echo OnCalendar=daily',[])
+  await check('systemctl cat logrotate.timer | grep Persistent',[])
+  await check('cd /lib/systemd/system && grep OnCalendar logrotate.timer',[3])
   await check(policy+' | grep -E "monthly|nocompress"',[0])
   await check(policy+'; systemctl status logrotate.timer; journalctl -u logrotate.service',[0,1,2])
   await check('pwd',[])
+})
+
+test('INC-101 lets learners discover the unit and trace its on-disk settings',async()=>{
+  const lab=await new Lab(0).init()
+  await lab.repair()
+  const read=async cmd=>{
+    const r=await lab.execute(cmd)
+    assert.equal(r.exitCode,0,cmd+' '+r.stderr)
+    return r.stdout.trim()
+  }
+  assert.match(await read('systemctl list-timers --all | grep logrotate'),/logrotate.timer +logrotate.service/)
+  const file=await read('systemctl show -p FragmentPath --value logrotate.timer')
+  assert.equal(file,'/lib/systemd/system/logrotate.timer')
+  assert.equal(await read('systemctl show logrotate.timer -p FragmentPath -p DropInPaths'),'FragmentPath='+file+'\nDropInPaths=')
+  assert.equal(await read('systemctl show --property=FragmentPath logrotate.timer'),'FragmentPath='+file)
+  assert.equal(await read('systemctl show logrotate.timer -p DropInPaths --value'),'')
+  const source=await read('cat '+file)
+  assert.equal(await read('systemctl cat logrotate.timer'),'# '+file+'\n'+source)
+  assert.match(source,/\[Timer\]\nOnCalendar=daily\nPersistent=true/)
+  assert.match(await read('systemctl cat logrotate.service'),/ExecStart=.*logrotate .*\/etc\/logrotate.conf/)
+  assert.match(await read('cat /etc/logrotate.conf'),/include \/etc\/logrotate.d/)
+  assert.equal(await read('cat "$(systemctl show logrotate.timer -p FragmentPath --value)"'),source)
+})
+test('both languages guide the learner to four distinct pieces of evidence',async()=>{
+  const content=runInNewContext(readFileSync(new URL('../dist/rotation-content.js',import.meta.url),'utf8')+'; rotationContent',{RotationModel:rotation})
+  for(const locale of [0,1]){
+    const {checks,lookup}=content((...labels)=>labels[locale])
+    const lab=await new Lab(0).init()
+    await lab.repair()
+    for(const [index,check] of checks.entries()){
+      assert.deepEqual((await lab.execute(check.sample)).rotationChecks,[index],check.sample)
+    }
+    for(const [,cmd] of lookup){
+      const r=await lab.execute(cmd)
+      assert.equal(r.exitCode,0,cmd)
+      assert.ok(r.stdout.trim(),cmd)
+    }
+  }
 })

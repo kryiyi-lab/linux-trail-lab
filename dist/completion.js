@@ -48,6 +48,16 @@ export async function suggest(lab, commands, text, at=text.length, flags={}) {
     if(program==='systemctl'){
       if(words.length===1)choices=['is-active','is-enabled','list-units','show','status']
       else if(['is-active','is-enabled','show','status'].includes(sub))choices=['dispatch','nginx','pay-api']
+      if(lab.id===0){
+        if(words.length===1)choices.push('cat','list-timers','list-unit-files')
+        else if(sub==='show'&&['-p','-P','--property'].includes(words.at(-1)))choices=['ActiveState','DropInPaths','FragmentPath','Triggers','UnitFileState']
+        else if(sub==='cat')choices=['logrotate.service','logrotate.timer']
+        else if(sub==='list-timers')choices=['logrotate.timer']
+        else if(choices){
+          choices.push('logrotate.timer')
+          if(sub==='status')choices.push('logrotate.service')
+        }
+      }
     }
     if(program==='kubectl'){
       if(words.length===1)choices=['get','describe']
@@ -59,7 +69,7 @@ export async function suggest(lab, commands, text, at=text.length, flags={}) {
       else if(['inspect','logs','stats'].includes(sub)&&!token.startsWith('-'))choices=['report']
     }
     if(token.startsWith('-')&&!words.includes('--')&&Object.hasOwn(flags,program))choices=flags[program]
-    if(program==='journalctl'&&words.at(-1)==='-u')choices=['dispatch','nginx']
+    if(program==='journalctl'&&words.at(-1)==='-u')choices=lab.id===0?['dispatch','nginx','logrotate.service']:['dispatch','nginx']
   }
   if(choices){
     options=choices.filter(x=>x.startsWith(token))

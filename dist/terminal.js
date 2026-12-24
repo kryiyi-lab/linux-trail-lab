@@ -159,7 +159,7 @@ function createTerminal(onResult,onError){
     caseNum=n
     if(!keep){afterFix=null;wasFixed=stage>=2;log.replaceChildren();history=[];pos=0;draft='';last='';ps.textContent='';line.value='';resize()}
     worker?.terminate();clearTimeout(timer);ready=false
-    worker=new Worker('./worker.js?v=inc101-3',{type:'module'})
+    worker=new Worker('./worker.js?v=inc101-5',{type:'module'})
     worker.onerror=e=>failure('无法启动模拟终端。请刷新页面重试。'+(e.message||''))
     worker.onmessage=({data:d})=>{
       if(d.op==='complete'){reply(d);return}

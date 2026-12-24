@@ -8,17 +8,23 @@ function rotationContent(t){
       sample:'cat /etc/logrotate.d/orders',
       finding:t('monthly 按月轮转，nocompress 保留原始大小。规则里没有容量阈值。','Monthly rotation, no compression and no size threshold.')
     },{
-      label:t('确认定时器是否在运行','Check the timer and its schedule'),
-      goal:t('系统多久唤醒一次 logrotate？看定时器的当前状态和下一次触发时间。','How often does the system run logrotate? Check the current timer state and next trigger.'),
-      explain:t('systemctl status 显示单元状态。查 logrotate.timer 看调度，查 logrotate.service 看上一次执行。','systemctl status shows unit state. The timer schedules checks. The service performs them.'),
+      label:t('确认定时器状态和下次触发时间','Check the timer state and next run'),
+      goal:t('logrotate.timer 是 systemd 管理的定时器名。查它的状态，在 Loaded 行找主文件的绝对路径，再看 Active 和 Trigger。','logrotate.timer is a systemd timer name. Look for the main file path on the Loaded line, then check Active and Trigger.'),
+      explain:t('systemctl 按单元名查询，无需先进入文件所在目录。Loaded 表示从哪里加载，Active 表示当前状态，Trigger 是下次触发时间，Triggers 列出到点后启动的服务。','systemctl accepts a unit name from any directory. Loaded shows the file, Active the state, Trigger the next run and Triggers the service to start.'),
       sample:'systemctl status logrotate.timer',
-      finding:t('active (waiting) 表示定时器正在等待下一次触发。每天检查不等于每天轮转。','The timer is active. A daily check does not guarantee daily rotation.')
+      finding:t('定时器在等待下次触发，到点后会启动 logrotate.service。再查文件里的周期。','The timer is waiting to start logrotate.service. Read the unit file to verify the interval.')
     },{
       label:t('确认最近一次轮转任务的退出状态','Verify the last service exit status'),
       goal:t('在服务日志里找退出状态，判断是执行报错，还是规则没有触发。','Read the service log to distinguish a failed run from an unmet rotation condition.'),
       explain:t('journalctl 的 -u 只显示指定单元的日志。看 logrotate.service 的 status 和退出码。','journalctl -u filters by unit. Look for status and the exit code of logrotate.service.'),
       sample:'journalctl -u logrotate.service',
       finding:t('退出码为 0，说明任务执行成功。接下来要核对轮转条件。','Exit code 0 confirms a successful run. Check the policy next.')
+    },{
+      label:t('定位定时器文件，核对检查周期','Locate the timer file and verify its schedule'),
+      goal:t('用 systemctl cat 读取 logrotate.timer。核对首行的文件路径，在 [Timer] 段找 OnCalendar，判断每天检查几次。','Use systemctl cat to read logrotate.timer. Verify the source path on the first line, then find OnCalendar in [Timer]. How often is the log checked?'),
+      explain:t('systemctl cat 用单元名读取磁盘上的主文件和覆盖配置，每段开头的 # 标明来源。也可用 cat 加上 Loaded 行里的完整路径读取主文件。普通 cat 只读指定文件。','systemctl cat shows the main file and any drop-ins on disk, each headed by its # path. Plain cat with the path from Loaded reads only that file.'),
+      sample:'systemctl cat logrotate.timer',
+      finding:t('本机主文件为 /lib/systemd/system/logrotate.timer。OnCalendar=daily 表示每天检查，订单规则 monthly 才决定何时切分。','The main file here is /lib/systemd/system/logrotate.timer. OnCalendar=daily schedules daily checks, while monthly controls rotation.')
     }
   ]
   const stages=[
@@ -45,8 +51,8 @@ function rotationContent(t){
       concept:t('阈值与检查间隔','Threshold and check interval'),
       why:t('maxsize 只在 logrotate 运行时生效。它不能阻止两次检查之间的写入。磁盘预留空间还要覆盖突发增长、压缩延迟和轮转失败。','maxsize is checked only when logrotate runs. Budget for writes between checks, bursts, delayed compression and failed runs.'),
       label:t('调整 systemd 定时器，验证压缩结果','Adjust the systemd timer and verify compression'),
-      goal:t('观察每日检查的峰值。改完再跑，确认 access.log.1 和 access.log.2.gz 同时存在。','Check the daily peak. After the change, verify that access.log.1 and access.log.2.gz coexist.'),
-      explain:t('空的 OnCalendar= 清除继承的日程。下一行设置 hourly，Persistent=true 会补跑。实际变更还需 daemon-reload、重启定时器，并用 list-timers 核对。','Clear inherited times with an empty OnCalendar=. Then set hourly. Persistent=true catches up missed runs. On a host, run daemon-reload, restart the timer and check list-timers.'),
+      goal:t('先观察每日检查的峰值。保留 /lib 下的软件包原文件，在下面的 /etc 覆盖文件里调整周期。重跑后核对 access.log.1 和 access.log.2.gz。','Check the daily peak. Keep the vendor file under /lib intact and edit the /etc drop-in below. Rerun and verify access.log.1 and access.log.2.gz.'),
+      explain:t('空的 OnCalendar= 清除继承的日程。下一行设置 hourly，Persistent=true 会补跑错过的任务。手动改文件后要让 systemd 重新加载配置，重启定时器并用 list-timers 核对。','Clear inherited times with an empty OnCalendar=. Then set hourly. Persistent=true catches up missed runs. On a host, run daemon-reload, restart the timer and check list-timers.'),
       sample:RotationModel.timer
     },{
       name:t('验证告警','Test alerts'),short:t('测告警','Alerts'),
@@ -70,5 +76,12 @@ function rotationContent(t){
       sample:t('示例结构：观察到的指标 → 证据 → 判断 → 动作 → 验收。用这次模拟的具体数据填写。','Example structure: metric → evidence → finding → change → verification. Use measurements from this run.')
     }
   ]
-  return {stages,checks}
+  const lookup=[
+    [t('不知道单元名时，先看 UNIT 和 ACTIVATES 两列。','Find the unit and its target under UNIT and ACTIVATES.'),'systemctl list-timers --all | grep logrotate'],
+    [t('查看 Loaded 行括号里的路径。Active 是当前状态，Trigger 是下一次触发时间。','Find the path in parentheses on Loaded. Read Active for the state and Trigger for the next run.'),'systemctl status logrotate.timer'],
+    [t('只取主文件路径。FragmentPath 是 systemd 加载的主文件，--value 隐藏属性名。','Get the loaded main file. --value omits the property name.'),'systemctl show -p FragmentPath --value logrotate.timer'],
+    [t('检查有没有额外配置。本机 DropInPaths 为空，表示没有加载覆盖文件。','Check for loaded overrides. An empty DropInPaths means there are none on this host.'),'systemctl show -p DropInPaths logrotate.timer'],
+    [t('对照磁盘上的文件。每个文件开头的 # 后面都是它的路径。','Inspect the files on disk. Each # header gives the path of a source file.'),'systemctl cat logrotate.timer']
+  ]
+  return {stages,checks,lookup}
 }

@@ -5,7 +5,10 @@ const Rotation=(()=>{
   const zh=(cn,en)=>language.locale==='en'?en:cn
   const initial=()=>({step:0,passed:0,seen:0,config:m.old,timer:'[Timer]\nOnCalendar=\nOnCalendar=daily\nPersistent=true',
     threshold:99,minutes:0,drill:0,notes:['','',''],done:false,proof:[],exam:false,solo:false,hints:0,mistakes:0,simulated:false})
-  let active=false,r,stages,checks,hint,body,next,taskBox
+  // Evidence IDs are persisted. Insert the new file check before the original journal check.
+  const checkOrder=[0,1,3,2]
+  const seen=i=>Boolean(r.seen&(1<<i))
+  let active=false,r,stages,checks,lookup,hint,body,next,taskBox
   const el=(tag,text,cls='')=>{
     const n=document.createElement(tag)
     n.className=cls
@@ -208,11 +211,35 @@ const Rotation=(()=>{
     row.append(levels)
     change(hint)
   }
+  function timerGuide(){
+    if(r.exam&&!r.done)return
+    const guide=el('details')
+    guide.id='rotLocator'
+    guide.append(el('summary',zh('生产现场怎么找 logrotate.timer？','How do I locate logrotate.timer on a server?')),
+      el('p',zh('这台 db-02 的定时器主文件在这里。','On db-02, the main timer file is here.')),
+      el('code','/lib/systemd/system/logrotate.timer'),
+      el('p',zh('其他主机也可能从 /usr/lib/systemd/system/ 或 /etc/systemd/system/ 加载。以本机查询结果为准。','Other hosts may load units from /usr/lib/systemd/system/ or /etc/systemd/system/. Check each host.')))
+    for(const [tip,command] of lookup){
+      const row=el('div',null,'sample')
+      row.append(el('code',command))
+      if(!r.step)row.append(btn(zh('填入终端','Fill terminal'),()=>{
+        if(!r.done){r.hints++;save()}
+        guide.open=false
+        fillExample(command)
+      }))
+      guide.append(el('p',tip),row)
+    }
+    guide.append(el('p',zh('主文件随软件包更新。在生产主机上，通常用 systemctl edit logrotate.timer 写入下面的本地覆盖文件。本题在第 3 步用编辑器模拟这项变更。','On a host, systemctl edit logrotate.timer keeps overrides separate from package upgrades. Step 3 simulates this edit in the file below.')),
+      el('code','/etc/systemd/system/logrotate.timer.d/override.conf'))
+    taskBox.append(guide)
+  }
   function diagnoseTask(){
-    const i=checks.findIndex((_,i)=>!(r.seen&(1<<i)))
-    if(i>=0){
-      const count=checks.filter((_,i)=>r.seen&(1<<i)).length
-      guidance(checks[i],zh('证据 ','Evidence ')+(count+1)+' / 3　'+checks[i].label)
+    const i=checkOrder.find(index=>!seen(index))
+    // A learner who already passed diagnosis on the older course keeps that result.
+    if(!r.passed&&i!==undefined){
+      const count=checkOrder.filter(seen).length
+      guidance(checks[i],zh('证据 ','Evidence ')+(count+1)+' / '+checks.length+'　'+checks[i].label)
+      if(i===1||i===3||seen(1))timerGuide()
       return
     }
     taskBox.replaceChildren(el('b',zh('证据已集齐。为什么仍会积压大文件？','Evidence collected. Why did large logs build up?')))
@@ -232,12 +259,14 @@ const Rotation=(()=>{
       if(i===1&&r.passed)pick.classList.add('correct')
       taskBox.append(pick)
     })
+    timerGuide()
   }
   function evidence(){
     const proof=$('rotDetails')
     proof.replaceChildren()
-    checks.forEach((c,i)=>{
-      if(!(r.seen&(1<<i)))return
+    checkOrder.forEach(i=>{
+      if(!seen(i))return
+      const c=checks[i]
       const savedProof=r.proof.find(item=>item.index===i)
       const item=el('details'),summary=el('summary','✓ '+c.label)
       if(savedProof){
@@ -255,9 +284,17 @@ const Rotation=(()=>{
       return
     }
     const hits=result.rotationChecks||[]
-    const fresh=hits.filter(i=>!(r.seen&(1<<i)))
+    const fresh=checkOrder.filter(i=>hits.includes(i)&&!seen(i))
     if(!fresh.length){
       if(result.clear)return
+      if(!r.exam&&/\bsystemctl\b/.test(command)&&command.includes('logrotate.timer')){
+        if(result.stdout.includes('/lib/systemd/system/logrotate.timer')){
+          return feedback(zh('主文件在 /lib/systemd/system/logrotate.timer。用 status 看下次触发，用 cat 读文件里的 OnCalendar。','Main file found at /lib/systemd/system/logrotate.timer. Check the next trigger with status and read OnCalendar with cat.'),true)
+        }
+        if(result.stdout.includes('DropInPaths=')||(!result.stdout&&command.includes('DropInPaths'))){
+          return feedback(zh('没有加载额外的覆盖配置。继续核对主文件。','No additional drop-ins are loaded. Check the main file.'),true)
+        }
+      }
       feedback(hits.length?zh('这条证据已记录，请继续下一项。','Already collected. Continue with the next objective.'):
         zh('输出未覆盖所需证据。请核对上方任务。','This output does not cover the required evidence. Check the current objective.'))
       return
@@ -268,9 +305,12 @@ const Rotation=(()=>{
     }
     save();hint=0;diagnoseTask();evidence()
     const check=checks[fresh.at(-1)]
-    feedback(r.seen===7?zh('✓ 已收齐三份证据，请在上方选择根因。','✓ Evidence complete. Choose the cause above.'):
-      '✓ '+(r.exam?check.label:check.finding),true)
-    if(r.seen===7){
+    const pathFound=fresh.at(-1)===1&&result.stdout.includes('/lib/systemd/system/logrotate.timer')
+    const finding=pathFound?zh('Loaded 行给出主文件路径 /lib/systemd/system/logrotate.timer。留意下一步的文件来源是否一致。','Loaded shows /lib/systemd/system/logrotate.timer. Compare it with the source path in the next step.'):check.finding
+    const complete=checkOrder.every(seen)
+    feedback(complete?zh('✓ 已收齐四份证据，请在上方选择根因。','✓ Evidence complete. Choose the cause above.'):
+      '✓ '+(r.exam?check.label:finding),true)
+    if(complete){
       if(shell.classList.contains('large'))$('wide').click()
       const choice=taskBox.querySelector('.rotOption')
       choice.focus({preventScroll:true})
@@ -385,6 +425,7 @@ const Rotation=(()=>{
     }
   }
   function timer(){
+    timerGuide()
     const field=editor('timer','/etc/systemd/system/logrotate.timer.d/override.conf')
     const preview=el('div');preview.id='rotChart'
     runBar(zh('应用定时器并模拟 24 小时','Apply timer and simulate 24h'),()=>{
@@ -530,7 +571,7 @@ const Rotation=(()=>{
   function render(){
     if(root.contains(shell))$('details').before(shell)
     root.replaceChildren()
-    ;({stages,checks}=rotationContent(zh))
+    ;({stages,checks,lookup}=rotationContent(zh))
     const main=el('section')
     root.append(routeMenu(),main)
     header(main)

@@ -1,4 +1,4 @@
-import {Lab,examples} from './engine.js?v=inc101-3'
+import {Lab,examples} from './engine.js?v=inc101-5'
 let lab
 self.onmessage=async({data:{op,value}})=>{
   try{

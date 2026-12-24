@@ -1,5 +1,5 @@
 import './scenarios.js'
-import {suggest} from './completion.js'
+import {suggest} from './completion.js?v=inc101-5'
 import { Bash, defineCommand, getCommandNames } from './vendor/just-bash.js'
 
 const success=(s='',exitCode=0)=>({stdout:s && !s.endsWith('\n')?s+'\n':s,stderr:'',exitCode})
@@ -8,6 +8,24 @@ const has=(args,letter)=>args.some(x=>/^-[^-]/.test(x)&&x.includes(letter))
 const arg=(args,key)=>args[args.indexOf(key)+1]
 const names=args=>args.filter(a=>!a.startsWith('-'))
 const full=(cwd,x)=>{let stack=[];for(const t of (x.startsWith('/')?x:cwd+'/'+x).split('/')){if(t==='..')stack.pop();else if(t&&t!=='.')stack.push(t)}return '/'+stack.join('/')}
+const timerFile='/lib/systemd/system/logrotate.timer'
+const serviceFile='/lib/systemd/system/logrotate.service'
+// Read systemd's loaded snapshot separately from the unit files on disk.
+function timerProperties(args){
+  const props={Id:'logrotate.timer',LoadState:'loaded',ActiveState:'active',SubState:'waiting',
+    FragmentPath:timerFile,DropInPaths:'',UnitFileState:'enabled',Triggers:'logrotate.service',
+    NextElapseUSecRealtime:'May 11 00:00'}
+  const selected=[]
+  for(let i=0;i<args.length;i++){
+    const key=args[i]
+    if(['-p','-P','--property'].includes(key))selected.push(...(args[++i]||'').split(','))
+    else if(key.startsWith('--property='))selected.push(...key.slice(11).split(','))
+    else if(/^-[pP].+/.test(key))selected.push(...key.slice(2).split(','))
+  }
+  const raw=args.includes('--value')||args.some(a=>a.startsWith('-P'))
+  return Object.entries(props).filter(([key])=>!selected.length||selected.includes(key))
+    .map(([key,value])=>raw?value:key+'='+value).join('\n')
+}
 const units=['db-02','web-01','job-03','batch-01','backup-01','release-01']
 const examples={
   '文件和目录': ['pwd','ls -lah','cd /var/log','cd ~','tree -L 2 /var','find /var -name "*.log"','mkdir -p /tmp/lab','touch /tmp/note.txt','echo hello > /tmp/note.txt','cat /tmp/note.txt','stat /etc/hosts'],
@@ -73,7 +91,9 @@ export class Lab {
     if(id===0) files[dbLog+'/access.log.1']='May 01 POST /orders 201\n'
     if(id===0)Object.assign(files,{
       '/etc/logrotate.d/orders':'/var/log/orders/access.log {\n    monthly\n    rotate 12\n    nocompress\n    missingok\n    notifempty\n}\n',
-      '/lib/systemd/system/logrotate.timer':'[Timer]\nOnCalendar=daily\nPersistent=true\n'
+      '/etc/logrotate.conf':'include /etc/logrotate.d\n',
+      [timerFile]:'[Unit]\nDescription=Daily rotation of log files\n\n[Timer]\nOnCalendar=daily\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n',
+      [serviceFile]:'[Unit]\nDescription=Rotate log files\n\n[Service]\nType=oneshot\nExecStart=/usr/sbin/logrotate /etc/logrotate.conf\n'
     })
     if(id===4) Object.assign(files,{[h+'/backup.sh']:backup,[h+'/backup.log']:'pg_dump: connection failed\nOK\n',[h+'/verify.sh']:'#!/bin/bash\necho "校验未通过：失败时脚本仍返回成功"\nexit 1\n'})
     if(id===5) Object.assign(files,{[h+'/checkout.log']:generate(false),[h+'/check-release.sh']:'#!/bin/bash\necho "v2 仍在接收流量，错误率超标"\nexit 1\n'})
@@ -256,12 +276,18 @@ export class Lab {
         let op=a.find(x=>!x.startsWith('-')),svc=a.find(x=>/^(dispatch|nginx|pay-api)(\.service)?$/.test(x))?.split('.')[0]
         if(this.id===0){
           if(op==='list-timers'&&(!a[1]||a.includes('logrotate.timer')||a[1].startsWith('-')))return ok('NEXT          LAST          UNIT              ACTIVATES\nMay 11 00:00  May 10 00:00  logrotate.timer   logrotate.service')
+          if(op==='list-unit-files'&&a.includes('--type=timer'))return ok('UNIT FILE         STATE    VENDOR PRESET\nlogrotate.timer   enabled  enabled')
           if(a.includes('logrotate.timer')){
-            if(op==='cat')return ok(await this.bash.readFile('/lib/systemd/system/logrotate.timer'))
-            if(op==='status')return ok('logrotate.timer\n  Active: active (waiting)\n  Trigger: May 11 00:00\n  OnCalendar=daily')
+            if(op==='cat')return ok('# '+timerFile+'\n'+await this.bash.readFile(timerFile))
+            if(op==='status')return ok('● logrotate.timer - Daily rotation of log files\n     Loaded: loaded ('+timerFile+'; enabled; vendor preset: enabled)\n     Active: active (waiting)\n    Trigger: May 11 00:00\n   Triggers: ● logrotate.service')
+            if(a.includes('show'))return ok(timerProperties(a))
             if(op==='is-active')return ok('active')
+            if(op==='is-enabled')return ok('enabled')
           }
-          if(op==='status'&&a.includes('logrotate.service'))return ok('logrotate.service\n  Active: inactive (dead)\n  status=0/SUCCESS')
+          if(a.includes('logrotate.service')){
+            if(op==='cat')return ok('# '+serviceFile+'\n'+await this.bash.readFile(serviceFile))
+            if(op==='status')return ok('logrotate.service - Rotate log files\n  Loaded: loaded ('+serviceFile+'; static)\n  Active: inactive (dead)\n  status=0/SUCCESS')
+          }
         }
         if(!op||op==='list-units'||op==='--failed')return ok('UNIT                 LOAD    ACTIVE\nnginx.service        loaded  active\npay-api.service      loaded  active\ndispatch.service     loaded  '+(bad(2)?'failed':'active'))
         if(!svc)return err('Unit not found. 试试 systemctl list-units',4)
@@ -326,14 +352,17 @@ export class Lab {
   }
   rotationChecks(out){
     const matches=(op,test)=>this.calls.some(c=>c.k===op&&c.code===0&&test(c.args))
-    const config=this.calls.some(c=>['cat','head','tail','grep','sed','awk','rg','nl'].includes(c.k)&&
-      c.code===0&&c.args.some(a=>full(c.cwd,a)==='/etc/logrotate.d/orders'))
+    const readFile=file=>this.calls.some(c=>['cat','head','tail','grep','sed','awk','rg','nl','less','more'].includes(c.k)&&
+      c.code===0&&c.args.some(a=>full(c.cwd,a)===file))
+    const config=readFile('/etc/logrotate.d/orders')
     const timer=matches('systemctl',a=>a.includes('logrotate.timer')||a.includes('list-timers'))
+    const source=readFile(timerFile)||matches('systemctl',a=>a.includes('cat')&&a.includes('logrotate.timer'))
     const history=matches('journalctl',a=>a.some(x=>/^(?:--unit=)?logrotate(?:\.service)?$/.test(x)))||
       matches('systemctl',a=>a.includes('logrotate.service'))
     return [config&&/\bmonthly\b/.test(out)&&/\bnocompress\b/.test(out),
-      timer&&/OnCalendar=daily|May 11 00:00.*logrotate.timer/.test(out),
-      history&&out.includes('status=0/SUCCESS')].flatMap((yes,i)=>yes?[i]:[])
+      timer&&/Trigger: May 11 00:00|May 11 00:00.*logrotate\.timer|NextElapseUSecRealtime=May 11 00:00/.test(out),
+      history&&out.includes('status=0/SUCCESS'),
+      source&&out.includes('OnCalendar=daily')].flatMap((yes,i)=>yes?[i]:[])
   }
   async evidence(s,r,before){
     const out=r.stdout,called=(...ks)=>this.calls.some(c=>ks.includes(c.k))
