@@ -57,7 +57,7 @@ body:has(#rotation:not([hidden])) #trailHistory{display:none}
 #rotation input[type=number]{width:110px}
 #rotation .rotWork>label{font-size:15px;font-weight:600}
 #rotation textarea[id^=rotNote]{display:block;width:100%;background:white;color:#24303c;border:1px solid #d2ccbe;border-radius:9px;font:15px/1.6 system-ui;resize:vertical;padding:12px;margin:6px 0 15px}
-#rotation :focus-visible:not(#rotHeading){outline:3px solid #df702d;outline-offset:2px}
+#rotation :focus-visible:not(#rotHeading,#line){outline:3px solid #df702d;outline-offset:2px}
 #rotation .rotPane textarea:focus-visible{outline-offset:-3px}
 #rotation dialog{width:min(92vw,535px);color:#24303c}
 #rotation dialog p{margin:16px 0}
